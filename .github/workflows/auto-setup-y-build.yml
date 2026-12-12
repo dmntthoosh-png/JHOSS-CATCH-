@@ -72,7 +72,7 @@ jobs:
           godot --headless --import
           mkdir -p android/build
           unzip -q ~/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android/build
-          touch android/build/.gdignore
+          touch android/build/.gdignore && echo '4.3.stable' > android/.build_version
           godot --headless --export-release "Android" "build/android/JHOSS_CATCH_RELEASE.aab"
           jarsigner -verify -verbose -certs build/android/JHOSS_CATCH_RELEASE.aab
 
