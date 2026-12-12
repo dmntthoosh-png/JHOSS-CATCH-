@@ -32,14 +32,14 @@ jobs:
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq openjdk-17-jdk wget unzip curl
-          if [ -n "$KEYSTORE_B64" ]; then
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_ALIAS" ] && [ -n "$KEYSTORE_PASS" ]; then
             echo "$KEYSTORE_B64" | base64 -d > jhoss_release.keystore
-            ALIAS_FINAL="${KEYSTORE_ALIAS:-jhoss_key}"
+            ALIAS_FINAL="$KEYSTORE_ALIAS"
             PASS_FINAL="$KEYSTORE_PASS"
           else
-            ALIAS_FINAL="jhoss_key"
-            PASS_FINAL="Jhoss2026"
-            keytool -genkey -v -keystore jhoss_release.keystore -alias "$ALIAS_FINAL" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS_FINAL" -keypass "$PASS_FINAL" -dname "CN=Jhoss, OU=Games, O=JhossStudio, L=Tultepec, S=EstadoDeMexico, C=MX"
+            echo "::error::Faltan los secretos de firma ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_ALIAS o ANDROID_KEYSTORE_PASSWORD. Crea un keystore nuevo con una contraseña nueva y guárdalos en Actions Secrets."
+            exit 1
+            
           fi
           sed -i "s|keystore/release_user=.*|keystore/release_user=\"${ALIAS_FINAL}\"|g" export_presets.cfg
           sed -i "s|keystore/release_password=.*|keystore/release_password=\"${PASS_FINAL}\"|g" export_presets.cfg
