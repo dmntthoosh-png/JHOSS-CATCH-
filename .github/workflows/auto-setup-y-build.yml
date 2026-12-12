@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: 1. Descargar repositorio
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: 2. Descomprimir ZIP maestro si existe
         run: |
@@ -54,11 +56,11 @@ jobs:
       - name: 5. Descargar Godot 4.3 y Plantillas Android
         run: |
           P1="https://github.com/godotengine/godot"
-          P2="/releases/download/4.3.stable/
-          curl -fSL "${P1}${P2}/Godot_v4.3.stable_linux.x86_64.zip" -o godot.zip
-          curl -fSL "${P1}${P2}/Godot_v4.3.stable_export_templates.tpz" -o templates.tpz
+          P2="/releases/download/4.3-stable"
+          curl -fSL "${P1}${P2}/Godot_v4.3-stable_linux.x86_64.zip" -o godot.zip
+          curl -fSL "${P1}${P2}/Godot_v4.3-stable_export_templates.tpz" -o templates.tpz
           unzip -q godot.zip
-          sudo mv Godot_v4.3.stable_linux.x86_64 /usr/local/bin/godot
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
           mkdir -p ~/.local/share/godot/export_templates/
           unzip -q templates.tpz -d /tmp/templates
@@ -80,9 +82,9 @@ jobs:
           cp jhoss_release.keystore /tmp/respaldo_llave/
           cp build/android/JHOSS_CATCH_RELEASE.aab /tmp/respaldo_llave/
           rm -f jhoss_release.keystore export_presets.cfg godot.zip templates.tpz
-          rm -rf build android
+          rm -rf build android .godot
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "Proyecto descomprimido automaticamente" || true
           git push || true
