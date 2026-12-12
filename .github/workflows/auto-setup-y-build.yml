@@ -54,7 +54,7 @@ jobs:
       - name: 5. Descargar Godot 4.3 y Plantillas Android
         run: |
           P1="https://github.com"
-          P2="/releases/download/4.3-stable"
+          P2="/releases/download/4.3.stable/
           curl -fSL "${P1}${P2}/Godot_v4.3.stable_linux.x86_64.zip" -o godot.zip
           curl -fSL "${P1}${P2}/Godot_v4.3.stable_export_templates.tpz" -o templates.tpz
           unzip -q godot.zip
