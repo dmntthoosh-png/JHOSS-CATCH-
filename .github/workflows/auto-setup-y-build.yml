@@ -33,7 +33,7 @@ jobs:
           KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq openjdk-17-jdk wget unzip curl
+          sudo apt-get update -qq && sudo apt-get install -y -qq openjdk-17-jdk wget unzip curl && echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV" && echo "/usr/lib/jvm/java-17-openjdk-amd64/bin" >> "$GITHUB_PATH"
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_ALIAS" ] && [ -n "$KEYSTORE_PASS" ]; then
             echo "$KEYSTORE_B64" | base64 -d > jhoss_release.keystore
             ALIAS_FINAL="$KEYSTORE_ALIAS"
