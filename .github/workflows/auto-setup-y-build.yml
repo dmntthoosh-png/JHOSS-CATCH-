@@ -1,0 +1,78 @@
+name: Descomprimir, Crear Keystore y Compilar AAB
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup-y-compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Descomprimir ZIP maestro
+        run: |
+          if [ -f "JHOSS_CATCH_v4_2_Master_Todo_Actualizado.zip" ]; then
+            unzip -o JHOSS_CATCH_v4_2_Master_Todo_Actualizado.zip
+            rm -f JHOSS_CATCH_v4_2_Master_Todo_Actualizado.zip
+          fi
+          cp -f export_presets-v2.cfg export_presets.cfg
+
+      - name: 3. Instalar Java 17 y crear firma Keystore
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq openjdk-17-jdk wget unzip curl
+          keytool -genkey -v -keystore jhoss_release.keystore -alias jhoss_key -keyalg RSA -keysize 2048 -validity 10000 -storepass Jhoss2026 -keypass Jhoss2026 -dname "CN=Jhoss, OU=Games, O=JhossStudio, L=Tultepec, S=EstadoDeMexico, C=MX"
+          sed -i 's|keystore/release_user=.*|keystore/release_user="jhoss_key"|g' export_presets.cfg
+          sed -i 's|keystore/release_password=.*|keystore/release_password="Jhoss2026"|g' export_presets.cfg
+          sed -i 's|keystore/debug_user=.*|keystore/debug_user="jhoss_key"|g' export_presets.cfg
+          sed -i 's|keystore/debug_password=.*|keystore/debug_password="Jhoss2026"|g' export_presets.cfg
+
+      - name: 4. Instalar Android SDK y Plantillas
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0 ndk;23.2.8568313"
+
+      - name: 5. Descargar Godot 4.3 y Plantillas Android
+        run: |
+          BASE_URL="https://github.com"
+          curl -fSL "${BASE_URL}/Godot_v4.3-stable_linux.x86_64.zip" -o godot.zip
+          curl -fSL "${BASE_URL}/Godot_v4.3-stable_export_templates.tpz" -o templates.tpz
+          unzip -q godot.zip
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/
+          unzip -q templates.tpz -d /tmp/templates
+          mv /tmp/templates/templates ~/.local/share/godot/export_templates/4.3.stable
+
+      - name: 6. Compilar y firmar JHOSS_CATCH_RELEASE.aab
+        run: |
+          mkdir -p android/build
+          unzip -q ~/.local/shate/godot/export_templates/4.3.stable/
+          android_sourse.zip -d android/build
+          touch android/build/.gdignore
+          godot --headless --export-release "Android" "build/android/JHOSS_CATCH_RELEASE.aab"
+          jarsigner -verify -verbose -certs build/android/JHOSS_CATCH_RELEASE.aab
+
+      - name: 7. Respaldar archivos y limpiar repositorio
+        run: |
+          mkdir -p /tmp/respaldo_llave
+          cp jhoss_release.keystore /tmp/respaldo_llave/
+          cp build/android/JHOSS_CATCH_RELEASE.aab /tmp/respaldo_llave/
+          rm -f jhoss_release.keystore export_presets.cfg godot.zip templates.tpz
+          rm -rf build
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add -A
+          git commit -m "Proyecto descomprimido automaticamente" || true
+          git push || true
+
+      - name: 8. Subir .AAB y Keystore para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: PAQUETE_FINAL_JHOSS_CATCH
+          path: |
+            /tmp/respaldo_llave/jhoss_release.keystore
+            /tmp/respaldo_llave/JHOSS_CATCH_RELEASE.aab
