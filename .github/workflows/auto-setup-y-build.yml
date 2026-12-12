@@ -15,7 +15,7 @@ jobs:
       - name: 1. Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: 2. Descomprimir ZIP maestro si esta presente
+      - name: 2. Descomprimir ZIP maestro si existe
         run: |
           for zf in JHOSS_CATCH*.zip; do
             if [ -f "$zf" ]; then
@@ -53,11 +53,12 @@ jobs:
 
       - name: 5. Descargar Godot 4.3 y Plantillas Android
         run: |
-          URL_BASE="https://github.com/godotengine/godot/releases/download/4.3.stable"
-          curl -fSL "${URL_BASE}/Godot_v4.3.stable_linux.x86_64.zip" -o godot.zip
-          curl -fSL "${URL_BASE}/Godot_v4.3.stable_export_templates.tpz" -o templates.tpz
+          P1="https://github.com"
+          P2="/releases/download/4.3-stable"
+          curl -fSL "${P1}${P2}/Godot_v4.3-stable_linux.x86_64.zip" -o godot.zip
+          curl -fSL "${P1}${P2}/Godot_v4.3-stable_export_templates.tpz" -o templates.tpz
           unzip -q godot.zip
-          sudo mv Godot_v4.3.stable_linux.x86_64 /usr/local/bin/godot
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
           mkdir -p ~/.local/share/godot/export_templates/
           unzip -q templates.tpz -d /tmp/templates
@@ -67,12 +68,9 @@ jobs:
         run: |
           mkdir -p build/android
           godot --headless --import
-          mkdit -p android/build
-          unzip -q ~/.local/share/godot/export_templates/4.3.stable/
-          android_sourse.zip -d android/build
-          touch android/build.gdignore
-          godot --headless --export-release "Android"
-          "build/android/JHOSS_CATCH_RELEASE.aab"
+          mkdir -p android/build
+          unzip -q ~/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android/build
+          touch android/build/.gdignore
           godot --headless --export-release "Android" "build/android/JHOSS_CATCH_RELEASE.aab"
           jarsigner -verify -verbose -certs build/android/JHOSS_CATCH_RELEASE.aab
 
@@ -82,15 +80,14 @@ jobs:
           cp jhoss_release.keystore /tmp/respaldo_llave/
           cp build/android/JHOSS_CATCH_RELEASE.aab /tmp/respaldo_llave/
           rm -f jhoss_release.keystore export_presets.cfg godot.zip templates.tpz
-          rm -rf build
+          rm -rf build android
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@https://github.com"
           git add -A
-          git commit -m "Proyecto JHOSS CATCH desplegado y compilado" || true
+          git commit -m "Proyecto descomprimido automaticamente" || true
           git push || true
 
       - name: 8. Subir .AAB y Keystore para descargar
-        uses: actions/upload-artifact@v4
         uses: actions/upload-artifact@v4
         with:
           name: PAQUETE_FINAL_JHOSS_CATCH
