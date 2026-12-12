@@ -55,10 +55,10 @@ jobs:
         run: |
           P1="https://github.com"
           P2="/releases/download/4.3-stable"
-          curl -fSL "${P1}${P2}/Godot_v4.3-stable_linux.x86_64.zip" -o godot.zip
-          curl -fSL "${P1}${P2}/Godot_v4.3-stable_export_templates.tpz" -o templates.tpz
+          curl -fSL "${P1}${P2}/Godot_v4.3.stable_linux.x86_64.zip" -o godot.zip
+          curl -fSL "${P1}${P2}/Godot_v4.3.stable_export_templates.tpz" -o templates.tpz
           unzip -q godot.zip
-          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          sudo mv Godot_v4.3.stable_linux.x86_64 /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
           mkdir -p ~/.local/share/godot/export_templates/
           unzip -q templates.tpz -d /tmp/templates
