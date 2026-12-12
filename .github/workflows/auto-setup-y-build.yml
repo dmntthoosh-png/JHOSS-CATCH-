@@ -65,12 +65,13 @@ jobs:
 
       - name: 6. Compilar y firmar JHOSS_CATCH_RELEASE.aab
         run: |
-          mkdir -p build/android
           godot --headless --import
           mkdit -p android/build
-          unzip -q /.local/share/godot/export_templates/4.3.stable/android_sourse.zip -d android/build
+          unzip -q ~/.local/share/godot/export_templates/4.3.stable/
+          android_sourse.zip -d android/build
           touch android/build/.gdignore
-          godot --headless --export-release "Android" "build/android/JHOSS_CATCH_RELEASE.aab"
+          godot --headless --export-release "Android"
+          "build/android/JHOSS_CATCH_RELEASE.aab"
           jarsigner -verify -verbose -certs build/android/JHOSS_CATCH_RELEASE.aab
 
       - name: 7. Respaldar archivos y limpiar repositorio
@@ -87,7 +88,7 @@ jobs:
           git push || true
 
       - name: 8. Subir .AAB y Keystore para descargar
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v4 shhh
         with:
           name: PAQUETE_FINAL_JHOSS_CATCH
           path: |
