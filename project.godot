@@ -1,0 +1,30 @@
+; Engine configuration file.
+; JHOSS CATCH v4.2 Master Release (v1.0.1)
+
+config_version=5
+
+[application]
+
+config/name="JHOSS CATCH"
+config/version="1.0.1"
+run/main_scene="res://escenas/MenuInicio.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+config/icon="res://assets_playstore/icon_adaptativo_512x512.png"
+
+[autoload]
+
+SaveManager="*res://scripts/SaveManager.gd"
+AudioManager="*res://scripts/AudioManager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true

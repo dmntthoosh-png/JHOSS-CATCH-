@@ -1,0 +1,5 @@
+JHOSS CATCH v4.2 MASTER (v1.0.1 / version_code 2)
+=====================================================
+1. Incluye .github/workflows/auto-setup-y-build.yml corregido y export_presets-v2.cfg.
+2. Si subes este ZIP sin descomprimir a GitHub, crea el archivo .github/workflows/auto-setup-y-build.yml en GitHub Web y ejecuta 'Run workflow'.
+3. Si lo subes descomprimido (por ejemplo con Zip2Git en Android), GitHub Actions compilará y firmará automáticamente JHOSS_CATCH_RELEASE.aab.

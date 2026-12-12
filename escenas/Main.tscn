@@ -1,0 +1,154 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="Shader" path="res://shaders/fondo_rejilla.gdshader" id="2_shader"]
+[ext_resource type="Script" path="res://scripts/Jugador.gd" id="3_jugador"]
+[ext_resource type="Texture2D" path="res://assets_playstore/icon_adaptativo_512x512.png" id="4_dron"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_main"]
+shader = ExtResource("2_shader")
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jug"]
+radius = 36.0
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="CapaFondo" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="FondoRejilla" type="ColorRect" parent="CapaFondo"]
+material = SubResource("ShaderMaterial_main")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Jugador" type="Area2D" parent="."]
+position = Vector2(640, 610)
+script = ExtResource("3_jugador")
+
+[node name="EstelaLine2D" type="Line2D" parent="Jugador"]
+top_level = true
+width = 14.0
+default_color = Color(0.15, 1, 0.45, 1)
+
+[node name="ParticulasMotor" type="CPUParticles2D" parent="Jugador"]
+amount = 24
+lifetime = 0.35
+gravity = Vector2(0, 180)
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+
+[node name="SpriteDron" type="Sprite2D" parent="Jugador"]
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("4_dron")
+
+[node name="ColisionJugador" type="CollisionShape2D" parent="Jugador"]
+shape = SubResource("CircleShape2D_jug")
+
+[node name="ContenedorObjetos" type="Node2D" parent="."]
+
+[node name="TimerSpawn" type="Timer" parent="."]
+wait_time = 0.85
+autostart = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="LabelPuntos" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 420.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 24
+text = "PUNTOS: 0  |  MONEDAS: 0"
+
+[node name="LabelNivel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 420.0
+offset_bottom = 84.0
+theme_override_font_sizes/font_size = 22
+text = "NIVEL: 1"
+
+[node name="BarraJefe" type="ProgressBar" parent="HUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -210.0
+offset_top = 20.0
+offset_right = 210.0
+offset_bottom = 48.0
+grow_horizontal = 2
+show_percentage = false
+
+[node name="BotonOrientacion" type="Button" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -270.0
+offset_top = 18.0
+offset_right = -145.0
+offset_bottom = 62.0
+grow_horizontal = 0
+text = "📱 1 MANO"
+
+[node name="BotonPausa" type="Button" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -135.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 62.0
+grow_horizontal = 0
+text = "⏸ PAUSA"
+
+[node name="PanelPausa" type="Panel" parent="HUD"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxPausa" type="VBoxContainer" parent="HUD/PanelPausa"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -130.0
+offset_right = 140.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TituloPausa" type="Label" parent="HUD/PanelPausa/VBoxPausa"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "JUEGO EN PAUSA"
+horizontal_alignment = 1
+
+[node name="BtnReanudar" type="Button" parent="HUD/PanelPausa/VBoxPausa"]
+custom_minimum_size = Vector2(260, 52)
+layout_mode = 2
+text = "▶ REANUDAR"
+
+[node name="BtnReiniciar" type="Button" parent="HUD/PanelPausa/VBoxPausa"]
+custom_minimum_size = Vector2(260, 52)
+layout_mode = 2
+text = "↻ REINICIAR PARTIDA"
+
+[node name="BtnMenuPrincipal" type="Button" parent="HUD/PanelPausa/VBoxPausa"]
+custom_minimum_size = Vector2(260, 52)
+layout_mode = 2
+text = "🏠 MENÚ PRINCIPAL"

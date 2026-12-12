@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/Objeto.gd" id="1_obj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_obj"]
+radius = 24.0
+
+[node name="Objeto" type="Area2D"]
+script = ExtResource("1_obj")
+
+[node name="HaloExterior" type="Polygon2D" parent="."]
+color = Color(0.1, 1, 0.45, 0.25)
+polygon = PackedVector2Array(0, -30, 21, -21, 30, 0, 21, 21, 0, 30, -21, 21, -30, 0, -21, -21)
+
+[node name="VisualOrbe" type="Polygon2D" parent="."]
+color = Color(0.1, 1, 0.45, 1)
+polygon = PackedVector2Array(0, -20, 14, -14, 20, 0, 14, 14, 0, 20, -14, 14, -20, 0, -14, -14)
+
+[node name="ColisionObjeto" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_obj")
