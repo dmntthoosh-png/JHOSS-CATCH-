@@ -33,98 +33,118 @@ func _ready() -> void:
 	btn_reanudar.pressed.connect(_reanudar_partida)
 	btn_reiniciar.pressed.connect(_reiniciar_partida)
 	btn_menu_principal.pressed.connect(_volver_menu_principal)
+	_actualizar_pantalla_por_orientacion()
 	_actualizar_hud()
+	for nodo in find_children("*", "Button", true, false):
+		var boton := nodo as Button
+		if boton.name.begins_with("Gatillo"):
+			continue
+		var texto := boton.text.to_upper()
+		var color := EstiloLED.COLOR_VERDE
+		if "PAUSA" in texto:
+			color = EstiloLED.COLOR_ROJO
+		elif "MANO" in texto or "MODO" in texto:
+			color = EstiloLED.COLOR_AMARILLO
+		EstiloLED.aplicar_estilo_rectangular(boton, color)
 
 func _generar_objeto() -> void:
-	var nuevo_objeto := ESCENA_OBJETO.instantiate()
-	var ancho_pantalla: float = get_viewport_rect().size.x
-	nuevo_objeto.position = Vector2(randf_range(55.0, ancho_pantalla - 55.0), -40.0)
-	var velocidad_actual: float = velocidad_base_caida + (nivel - 1) * 45.0
-	var es_positivo: bool = randf() <= 0.75
-	var patron: int = 0
-	if nivel >= 2 and randf() < 0.45:
-		patron = 1
-	if nivel >= 4 and randf() < 0.30:
-		patron = 2
-		velocidad_actual *= 1.35
-	nuevo_objeto.configurar(es_positivo, velocidad_actual, patron, ancho_pantalla)
-	nuevo_objeto.objeto_atrapado.connect(_al_atrapar_objeto)
-	contenedor_objetos.add_child(nuevo_objeto)
+	var objeto: Area2D = ESCENA_OBJETO.instantiate()
+	var pantalla := get_viewport_rect().size
+	objeto.position = Vector2(randf_range(50.0, pantalla.x - 50.0), -60.0)
+	objeto.velocidad_caida = velocidad_base_caida + float(nivel - 1) * 45.0
+	if objeto.has_signal("atrapado"):
+		objeto.atrapado.connect(_al_atrapar_objeto)
+	if objeto.has_signal("perdido"):
+		objeto.perdido.connect(_al_perder_objeto)
+	contenedor_objetos.add_child(objeto)
 
-func _al_atrapar_objeto(es_positivo: bool) -> void:
-	if es_positivo:
-		AudioManager.tocar_atrapar()
-		puntos += 10
-		SaveManager.agregar_monedas(5)
-		SaveManager.actualizar_record(puntos)
-		if jefe_activo:
-			_danar_jefe(20)
-		else:
-			_verificar_subida_nivel()
+func _al_atrapar_objeto(es_danino: bool) -> void:
+	if es_danino:
+		AudioManager.tocar_dano()
+		puntos = maxi(puntos - 15, 0)
+		SaveManager.registrar_record(puntos)
+		_actualizar_hud()
+		return
+	AudioManager.tocar_atrapar()
+	puntos += 10
+	SaveManager.agregar_monedas(25)
+	if jefe_activo:
+		vida_jefe_actual = maxi(vida_jefe_actual - 10, 0)
+		barra_jefe.value = vida_jefe_actual
+		if vida_jefe_actual <= 0:
+			_derrotar_jefe()
 	else:
-		AudioManager.tocar_impacto_negativo()
-		puntos = max(0, puntos - 15)
+		var nuevo_nivel := int(puntos / 100) + 1
+		if nuevo_nivel > nivel:
+			nivel = nuevo_nivel
+			timer_spawn.wait_time = maxf(0.45, 1.15 - float(nivel) * 0.08)
+			if nivel % 5 == 0:
+				_activar_jefe()
+	SaveManager.registrar_record(puntos)
 	_actualizar_hud()
 
-func _verificar_subida_nivel() -> void:
-	var nivel_calculado: int = 1 + int(puntos / 100)
-	if nivel_calculado > nivel:
-		nivel = nivel_calculado
-		AudioManager.tocar_subir_nivel()
-		timer_spawn.wait_time = max(0.32, 0.85 - (nivel - 1) * 0.06)
-		if nivel % 3 == 0:
-			_iniciar_combate_jefe()
+func _al_perder_objeto(es_danino: bool) -> void:
+	if es_danino:
+		return
+	AudioManager.tocar_dano()
+	puntos = maxi(puntos - 5, 0)
+	_actualizar_hud()
 
-func _iniciar_combate_jefe() -> void:
+func _activar_jefe() -> void:
 	jefe_activo = true
-	vida_jefe_maxima = 100 + (nivel * 20)
+	vida_jefe_maxima = 100 + nivel * 20
 	vida_jefe_actual = vida_jefe_maxima
 	barra_jefe.max_value = vida_jefe_maxima
 	barra_jefe.value = vida_jefe_actual
 	barra_jefe.visible = true
+	label_nivel.text = "¡JEFE NIVEL %d!" % nivel
 
-func _danar_jefe(cantidad_dano: int) -> void:
-	vida_jefe_actual = max(0, vida_jefe_actual - cantidad_dano)
-	barra_jefe.value = vida_jefe_actual
-	if vida_jefe_actual == 0:
-		jefe_activo = false
-		barra_jefe.visible = false
-		AudioManager.tocar_jefe_derrotado()
-		puntos += 150
-		SaveManager.agregar_monedas(50)
-		SaveManager.actualizar_record(puntos)
+func _derrotar_jefe() -> void:
+	jefe_activo = false
+	barra_jefe.visible = false
+	puntos += 100
+	SaveManager.agregar_monedas(50)
+	_actualizar_hud()
 
 func _actualizar_hud() -> void:
-	label_puntos.text = "PUNTOS: %d  |  MONEDAS: %d" % [puntos, SaveManager.monedas_totales]
-	label_nivel.text = "NIVEL: %d %s" % [nivel, "(¡JEFE ACTIVO!)" if jefe_activo else ""]
+	label_puntos.text = "PUNTOS: %d" % puntos
+	if not jefe_activo:
+		label_nivel.text = "NIVEL: %d  |  MONEDAS: %d" % [nivel, SaveManager.monedas_totales]
 
 func _alternar_orientacion_pantalla() -> void:
+	AudioManager.tocar_atrapar()
 	modo_vertical = not modo_vertical
-	var ventana := get_window()
 	if modo_vertical:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
-		ventana.content_scale_size = Vector2i(720, 1280)
-		boton_orientacion.text = "🖥️ 2 MANOS"
 	else:
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
-		ventana.content_scale_size = Vector2i(1280, 720)
-		boton_orientacion.text = "📱 1 MANO"
-	await get_tree().process_frame
-	var tam_vista: Vector2 = get_viewport_rect().size
-	jugador.position = Vector2(tam_vista.x * 0.5, tam_vista.y - 110.0)
+	_actualizar_pantalla_por_orientacion()
+
+func _actualizar_pantalla_por_orientacion() -> void:
+	var pantalla := get_viewport_rect().size
+	var una_mano := pantalla.y > pantalla.x
+	boton_orientacion.text = "📱 1 MANO" if una_mano else "✋ 2 MANOS"
+	if una_mano:
+		jugador.position.x = clampf(jugador.position.x, 60.0, pantalla.x - 60.0)
+	else:
+		jugador.position.y = clampf(jugador.position.y, 110.0, pantalla.y - 80.0)
 
 func _abrir_pausa() -> void:
-	panel_pausa.visible = true
+	AudioManager.tocar_atrapar()
 	get_tree().paused = true
+	panel_pausa.visible = true
 
 func _reanudar_partida() -> void:
+	AudioManager.tocar_atrapar()
 	panel_pausa.visible = false
 	get_tree().paused = false
 
 func _reiniciar_partida() -> void:
+	AudioManager.tocar_atrapar()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 func _volver_menu_principal() -> void:
+	AudioManager.tocar_atrapar()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://escenas/MenuInicio.tscn")
