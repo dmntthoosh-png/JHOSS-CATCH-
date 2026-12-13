@@ -76,11 +76,10 @@ jobs:
           godot --headless --export-release "Android" "build/android/JHOSS_CATCH_RELEASE.aab"
           jarsigner -verify -verbose -certs build/android/JHOSS_CATCH_RELEASE.aab
 
-      - name: 7. Respaldar archivos y limpiar repositorio
+      - name: 7. Preparar el AAB final y limpiar repositorio
         run: |
-          mkdir -p /tmp/respaldo_llave
-          cp jhoss_release.keystore /tmp/respaldo_llave/
-          cp build/android/JHOSS_CATCH_RELEASE.aab /tmp/respaldo_llave/
+          mkdir -p /tmp/paquete_final
+          cp build/android/JHOSS_CATCH_RELEASE.aab /tmp/paquete_final/
           rm -f jhoss_release.keystore export_presets.cfg godot.zip templates.tpz
           rm -rf build android .godot
           git config user.name "github-actions[bot]"
@@ -89,10 +88,9 @@ jobs:
           git commit -m "Proyecto descomprimido automaticamente" || true
           git push || true
 
-      - name: 8. Subir .AAB y Keystore para descargar
+      - name: 8. Subir solo el .AAB final para descargar
         uses: actions/upload-artifact@v4
         with:
           name: PAQUETE_FINAL_JHOSS_CATCH
           path: |
-            /tmp/respaldo_llave/jhoss_release.keystore
-            /tmp/respaldo_llave/JHOSS_CATCH_RELEASE.aab
+            /tmp/paquete_final/JHOSS_CATCH_RELEASE.aab
