@@ -15,6 +15,24 @@ func _ready() -> void:
 	btn_silenciar.pressed.connect(_al_presionar_silenciar)
 	if panel_tienda.has_signal("tienda_cerrada"):
 		panel_tienda.tienda_cerrada.connect(_actualizar_hud_menu)
+	for nodo in find_children("*", "Button", true, false):
+		var boton := nodo as Button
+		var ancestro: Node = boton.get_parent()
+		var en_tienda := false
+		while ancestro != null:
+			if ancestro.name == "PanelTienda":
+				en_tienda = true
+				break
+			ancestro = ancestro.get_parent()
+		if en_tienda:
+			continue
+		var texto := boton.text.to_upper()
+		var color := EstiloLED.COLOR_AMARILLO
+		if "JUGAR" in texto:
+			color = EstiloLED.COLOR_VERDE
+		elif "TIENDA" in texto:
+			color = EstiloLED.COLOR_AZUL
+		EstiloLED.aplicar_estilo_rectangular(boton, color)
 
 func _actualizar_hud_menu() -> void:
 	label_record.text = "RÉCORD: %d  |  MONEDAS: %d" % [SaveManager.record_maximo, SaveManager.monedas_totales]
