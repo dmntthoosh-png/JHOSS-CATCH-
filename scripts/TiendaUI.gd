@@ -2,72 +2,131 @@ extends Panel
 
 signal tienda_cerrada
 
-@onready var label_saldo: Label = $VBoxTienda/LabelSaldo
-@onready var btn_skin_verde: Button = $VBoxTienda/BtnSkinVerde
-@onready var btn_skin_cian: Button = $VBoxTienda/BtnSkinCian
-@onready var btn_skin_carbon: Button = $VBoxTienda/BtnSkinCarbon
-@onready var btn_mejora_turbo: Button = $VBoxTienda/BtnMejoraTurbo
-@onready var btn_cerrar: Button = $VBoxTienda/BtnCerrarTienda
+# Tienda de 6 skins. SaveManager no tiene datos/guardar en este repo:
+# se usan sus nombres reales monedas_totales, skins_desbloqueadas,
+# skin_equipada y guardar_datos().
+const SKINS: Array[Dictionary] = [
+	{"id": "verde_neon", "nombre": "VERDE NEÓN · FLECHA", "precio": 0, "color": Color(0.15, 1.0, 0.35)},
+	{"id": "cian_caza", "nombre": "CIAN CAZA · CAZA", "precio": 50, "color": Color(0.1, 0.9, 1.0)},
+	{"id": "dorado_solar", "nombre": "DORADO SOLAR · ESTRELLA", "precio": 100, "color": Color(1.0, 0.8, 0.1)},
+	{"id": "purpura_plasma", "nombre": "PÚRPURA PLASMA · ROMBO", "precio": 200, "color": Color(0.7, 0.3, 1.0)},
+	{"id": "carmesi_titan", "nombre": "CARMESÍ TITÁN · ACORAZADO", "precio": 350, "color": Color(1.0, 0.15, 0.25)},
+	{"id": "blanco_espectro", "nombre": "BLANCO ESPECTRO · CORONA", "precio": 500, "color": Color(0.95, 0.97, 1.0)},
+]
+const EQUIVALENCIAS: Dictionary = {
+	"verde": "verde_neon",
+	"cian": "cian_caza",
+	"carbon": "carmesi_titan",
+}
+
+var etiqueta_saldo: Label
+var botones_skin: Dictionary = {}
+
 
 func _ready() -> void:
-	btn_skin_verde.pressed.connect(func(): _gestionar_skin("verde"))
-	btn_skin_cian.pressed.connect(func(): _gestionar_skin("cian"))
-	btn_skin_carbon.pressed.connect(func(): _gestionar_skin("carbon"))
-	btn_mejora_turbo.pressed.connect(_comprar_mejora_turbo)
-	btn_cerrar.pressed.connect(_cerrar_tienda)
+	_construir_interfaz()
 	refrescar_catalogo()
+
+
+func _construir_interfaz() -> void:
+	var vbox := get_node_or_null("VBoxTienda") as VBoxContainer
+	if vbox == null:
+		vbox = VBoxContainer.new()
+		vbox.name = "VBoxTienda"
+		vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+		vbox.offset_left = 24.0
+		vbox.offset_top = 24.0
+		vbox.offset_right = -24.0
+		vbox.offset_bottom = -24.0
+		add_child(vbox)
+	for hijo in vbox.get_children():
+		vbox.remove_child(hijo)
+		hijo.queue_free()
+	vbox.add_theme_constant_override("separation", 12)
+	var titulo := Label.new()
+	titulo.text = "TIENDA DE SKINS"
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titulo.add_theme_font_size_override("font_size", 36)
+	vbox.add_child(titulo)
+	etiqueta_saldo = Label.new()
+	etiqueta_saldo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	etiqueta_saldo.add_theme_font_size_override("font_size", 28)
+	vbox.add_child(etiqueta_saldo)
+	for skin in SKINS:
+		var boton := Button.new()
+		boton.custom_minimum_size = Vector2(0.0, 64.0)
+		boton.focus_mode = Control.FOCUS_NONE
+		boton.add_theme_font_size_override("font_size", 24)
+		boton.pressed.connect(_al_pulsar_skin.bind(String(skin["id"])))
+		EstiloLED.aplicar_estilo_rectangular(boton, Color(skin["color"]))
+		vbox.add_child(boton)
+		botones_skin[String(skin["id"])] = boton
+	var boton_volver := Button.new()
+	boton_volver.name = "BtnVolver"
+	boton_volver.text = "VOLVER"
+	boton_volver.custom_minimum_size = Vector2(0.0, 72.0)
+	boton_volver.focus_mode = Control.FOCUS_NONE
+	boton_volver.add_theme_font_size_override("font_size", 30)
+	boton_volver.pressed.connect(_al_volver)
+	EstiloLED.aplicar_estilo_rectangular(boton_volver, EstiloLED.COLOR_MORADO)
+	vbox.add_child(boton_volver)
+
 
 func refrescar_catalogo() -> void:
-	label_saldo.text = "MONEDAS DISPONIBLES: %d" % SaveManager.monedas_totales
-	_actualizar_boton_skin(btn_skin_verde, "verde")
-	_actualizar_boton_skin(btn_skin_cian, "cian")
-	_actualizar_boton_skin(btn_skin_carbon, "carbon")
-	if SaveManager.nivel_turbo >= 5:
-		btn_mejora_turbo.text = "TURBO TÁCTIL: NIVEL MÁXIMO (5/5)"
-		btn_mejora_turbo.disabled = true
-	else:
-		var costo_turbo: int = SaveManager.nivel_turbo * 100
-		btn_mejora_turbo.text = "MEJORAR TURBO TÁCTIL (NV. %d/5) - %d MONEDAS" % [SaveManager.nivel_turbo, costo_turbo]
-		btn_mejora_turbo.disabled = SaveManager.monedas_totales < costo_turbo
+	_normalizar_skins()
+	if etiqueta_saldo != null:
+		etiqueta_saldo.text = "MONEDAS: %d" % SaveManager.monedas_totales
+	for skin in SKINS:
+		var id_skin := String(skin["id"])
+		var boton := botones_skin.get(id_skin) as Button
+		if boton == null:
+			continue
+		var precio := int(skin["precio"])
+		if SaveManager.skin_equipada == id_skin:
+			boton.text = "%s · EQUIPADA" % String(skin["nombre"])
+			boton.disabled = true
+		elif id_skin in SaveManager.skins_desbloqueadas:
+			boton.text = "%s · EQUIPAR" % String(skin["nombre"])
+			boton.disabled = false
+		else:
+			boton.text = "%s · %d MONEDAS" % [String(skin["nombre"]), precio]
+			boton.disabled = SaveManager.monedas_totales < precio
 
-func _actualizar_boton_skin(boton: Button, id_skin: String) -> void:
-	var datos: Dictionary = SaveManager.CATALOGO_SKINS[id_skin]
-	if SaveManager.skin_equipada == id_skin:
-		boton.text = "%s  [✔ EQUIPADO]" % datos["nombre"]
-	elif id_skin in SaveManager.skins_desbloqueadas:
-		boton.text = "%s  [EQUIPAR]" % datos["nombre"]
-	else:
-		boton.text = "%s  —  %d MONEDAS" % [datos["nombre"], datos["precio"]]
 
-func _gestionar_skin(id_skin: String) -> void:
-	if id_skin in SaveManager.skins_desbloqueadas:
-		SaveManager.skin_equipada = id_skin
-		SaveManager.guardar_datos()
-		AudioManager.tocar_atrapar()
-	else:
-		var precio: int = SaveManager.CATALOGO_SKINS[id_skin]["precio"]
-		if SaveManager.monedas_totales >= precio:
+func _normalizar_skins() -> void:
+	for id_anterior in EQUIVALENCIAS.keys():
+		var id_nuevo := String(EQUIVALENCIAS[id_anterior])
+		if String(id_anterior) in SaveManager.skins_desbloqueadas and not (id_nuevo in SaveManager.skins_desbloqueadas):
+			SaveManager.skins_desbloqueadas.append(id_nuevo)
+		if SaveManager.skin_equipada == String(id_anterior):
+			SaveManager.skin_equipada = id_nuevo
+	if not ("verde_neon" in SaveManager.skins_desbloqueadas):
+		SaveManager.skins_desbloqueadas.append("verde_neon")
+	var equipada_valida := false
+	for skin in SKINS:
+		if SaveManager.skin_equipada == String(skin["id"]):
+			equipada_valida = true
+	if not equipada_valida:
+		SaveManager.skin_equipada = "verde_neon"
+
+
+func _al_pulsar_skin(id_skin: String) -> void:
+	_normalizar_skins()
+	for skin in SKINS:
+		if String(skin["id"]) != id_skin:
+			continue
+		var precio := int(skin["precio"])
+		if not (id_skin in SaveManager.skins_desbloqueadas):
+			if SaveManager.monedas_totales < precio:
+				return
 			SaveManager.monedas_totales -= precio
 			SaveManager.skins_desbloqueadas.append(id_skin)
-			SaveManager.skin_equipada = id_skin
-			SaveManager.guardar_datos()
-			AudioManager.tocar_compra()
-		else:
-			AudioManager.tocar_impacto_negativo()
-	refrescar_catalogo()
-
-func _comprar_mejora_turbo() -> void:
-	if SaveManager.nivel_turbo >= 5:
-		return
-	var costo: int = SaveManager.nivel_turbo * 100
-	if SaveManager.monedas_totales >= costo:
-		SaveManager.monedas_totales -= costo
-		SaveManager.nivel_turbo += 1
+		SaveManager.skin_equipada = id_skin
 		SaveManager.guardar_datos()
-		AudioManager.tocar_compra()
 		refrescar_catalogo()
+		return
 
-func _cerrar_tienda() -> void:
-	AudioManager.tocar_atrapar()
-	visible = false
+
+func _al_volver() -> void:
+	hide()
 	tienda_cerrada.emit()
