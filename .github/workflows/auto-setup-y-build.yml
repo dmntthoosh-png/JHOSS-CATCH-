@@ -2,6 +2,8 @@ name: Compilar AAB, APK y Web HTML5 - JHOSS CATCH
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 permissions:
   contents: read
