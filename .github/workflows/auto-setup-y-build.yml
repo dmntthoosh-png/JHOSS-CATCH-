@@ -71,10 +71,15 @@ jobs:
           sed -i "s|keystore/release_password=.*|keystore/release_password=\"$ANDROID_KEYSTORE_PASSWORD\"|" export_presets.cfg
           echo "Firma Android configurada desde secretos, sin mostrarlos."
 
-      - name: 7. Importar proyecto e instalar plantilla Android
+      - name: 7. Importar proyecto y preparar plantilla Android
+        timeout-minutes: 5
         run: |
-          ./godot --headless --import --path . || true
-          ./godot --headless --install-android-build-template --path . || true
+          timeout 180 ./godot --headless --import --path . || true
+          if [ ! -f android/build/build.gradle ]; then
+            mkdir -p android/build
+            unzip -o ~/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android/build
+            printf "4.3.stable\n" > android/.build_version
+          fi
           ls -la android/build
 
       - name: 8. Exportar AAB release firmado
