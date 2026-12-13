@@ -35,6 +35,9 @@ jobs:
 
       - name: 4. Configurar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
       - name: 5. Descargar Godot 4.3 y plantillas de exportacion
         run: |
