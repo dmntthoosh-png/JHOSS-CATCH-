@@ -75,12 +75,14 @@ jobs:
       - name: 7. Importar proyecto y preparar plantilla Android
         timeout-minutes: 5
         run: |
-          timeout 180 ./godot --headless --import --path . || true
           if [ ! -f android/build/build.gradle ]; then
             mkdir -p android/build
             unzip -o ~/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android/build
             printf "4.3.stable\n" > android/.build_version
           fi
+          touch android/.gdignore
+          timeout 180 ./godot --headless --import --path . || true
+          find android/build -name "*.import" -delete
           ls -la android/build
 
       - name: 8. Exportar AAB release firmado
@@ -96,6 +98,7 @@ jobs:
       - name: 9. Exportar APK release firmado
         run: |
           set -e
+          find android/build -name "*.import" -delete
           ./godot --headless --export-release "Android APK" "build/android/JHOSS_CATCH.apk"
           test -s build/android/JHOSS_CATCH.apk
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
