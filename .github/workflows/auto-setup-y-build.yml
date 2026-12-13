@@ -1,13 +1,13 @@
 name: Compilar Web HTML5, APK y AAB - JHOSS CATCH
 
 on:
-  push:
+  workflow_dispatch:
+push:
     branches: [ "main", "master" ]
   workflow_dispatch:
-
 permissions:
   contents: write
-
+  
 jobs:
   compilar-todo:
     runs-on: ubuntu-latest
@@ -81,9 +81,9 @@ jobs:
       - name: 5. Descargar Godot 4.3 y Plantillas (Android + Web)
         run: |
           P1="https://github.com"
-          P2="/releases/download/4.3-stable"
-          curl -fSL "${P1}${P2}/Godot_v4.3-stable_linux.x86_64.zip" -o godot.zip
-          curl -fSL "${P1}${P2}/Godot_v4.3-stable_export_templates.tpz" -o templates.tpz
+          P2="/releases/download/4.3.stable"
+          curl -fSL "${P1}${P2}/Godot_v4.3.stable_linux.x86_64.zip" -o godot.zip
+          curl -fSL "${P1}${P2}/Godot_v4.3.stable_export_templates.tpz" -o templates.tpz
           unzip -q godot.zip
           sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
