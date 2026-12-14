@@ -3,7 +3,7 @@ extends Control
 ## Menú de inicio con la portada animada de Jhoss y los botones LED
 ## encima de la imagen: JUGAR, TIENDA, REANUDAR JUEGO y ¡JUEGA YA!
 
-const RUTA_PORTADA := "res://assets/portada_inicio.png"
+const PORTADA_TEX: Texture2D = preload("res://assets/portada_inicio.png") # dependencia real: entra en APK/Web; si faltara, la compilación fallaría
 
 @onready var label_record: Label = $ContenedorCentral/LabelRecord
 @onready var btn_jugar: Button = $ContenedorCentral/BtnJugar
@@ -65,21 +65,21 @@ func _ready() -> void:
 	_animar_entrada_botones()
 
 
-## Pone la portada a pantalla completa, detrás de todo, con un
-## acercamiento lento y un velo suave que respira.
+## Pone la portada a pantalla completa, encima del fondo opaco de la
+## escena y detrás de los botones, con un acercamiento lento y un velo suave.
 func _crear_portada_animada() -> void:
-	var textura := load(RUTA_PORTADA) as Texture2D
+	var textura: Texture2D = PORTADA_TEX
 	if textura == null:
 		return
 	portada = TextureRect.new()
-	portada.name = "PortadaInicio"
+	portada.name = "PortadaInicio"; portada.visible = true; portada.modulate = Color.WHITE # visible y opaca desde el primer frame, sin depender de ningún tween
 	portada.texture = textura
-	portada.set_anchors_preset(Control.PRESET_FULL_RECT)
+	portada.set_anchors_preset(Control.PRESET_FULL_RECT); portada.offset_left = 0.0; portada.offset_top = 0.0; portada.offset_right = 0.0; portada.offset_bottom = 0.0 # pantalla completa exacta
 	portada.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portada.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portada.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(portada)
-	move_child(portada, 0)
+	move_child(portada, (get_node_or_null("FondoRejilla").get_index() + 1) if get_node_or_null("FondoRejilla") != null else 0) # ENCIMA del fondo opaco: en el índice 0 quedaba detrás de FondoRejilla y no se veía
 	portada.pivot_offset = portada.size * 0.5
 	portada.resized.connect(func() -> void:
 		if is_instance_valid(portada):
@@ -91,7 +91,7 @@ func _crear_portada_animada() -> void:
 	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(velo)
-	move_child(velo, 1)
+	move_child(velo, portada.get_index() + 1) # velo encima de la portada y debajo de los botones
 	var acercamiento := create_tween().set_loops()
 	acercamiento.tween_property(portada, "scale", Vector2(1.05, 1.05), 5.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	acercamiento.tween_property(portada, "scale", Vector2.ONE, 5.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
