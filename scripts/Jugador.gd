@@ -23,7 +23,8 @@ var objetivo: Vector2 = Vector2.ZERO
 var arrastrando: bool = false
 var dir_gatillos: Vector2 = Vector2.ZERO
 var puede_moverse: bool = true
-var modo_mano: bool = false
+var modo_mano: bool = true
+var capa_gatillos: CanvasLayer
 var skin_actual: String = "verde_neon"
 var color_skin: Color = Color(0.15, 1.0, 0.35)
 var forma_skin: String = "flecha"
@@ -108,7 +109,7 @@ func _es_toque_en_boton(pos: Vector2) -> bool:
 	var pantalla := get_viewport_rect().size
 	if pos.y < 90.0:
 		return true
-	if pos.y > pantalla.y - 190.0 and (pos.x < 230.0 or pos.x > pantalla.x - 230.0):
+	if modo_mano and pos.y > pantalla.y - 190.0 and (pos.x < 230.0 or pos.x > pantalla.x - 230.0):
 		return true
 	return false
 
@@ -129,7 +130,8 @@ func _process(delta: float) -> void:
 
 
 func _crear_gatillos_tactiles() -> void:
-	var capa := CanvasLayer.new()
+	capa_gatillos = CanvasLayer.new()
+	var capa := capa_gatillos
 	capa.name = "CapaGatillos"
 	capa.layer = 5
 	add_child(capa)
@@ -174,9 +176,15 @@ func _al_soltar_gatillo(direccion: Vector2) -> void:
 
 
 func establecer_modo_mano(activo: bool) -> void:
+	# activo = 2 MANOS con gatillos; inactivo = 1 MANO arrastrando.
 	modo_mano = activo
+	dir_gatillos = Vector2.ZERO
+	if capa_gatillos != null:
+		capa_gatillos.visible = activo
 	if activo:
 		arrastrando = false
+	else:
+		objetivo = position
 
 
 func inicializar(posicion_inicial: Vector2) -> void:
