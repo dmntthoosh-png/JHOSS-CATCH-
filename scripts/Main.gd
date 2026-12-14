@@ -42,11 +42,23 @@ func _ready() -> void:
 			continue
 		var texto := boton.text.to_upper()
 		var color := EstiloLED.COLOR_VERDE
+		var tamano := Vector2(220, 60)
 		if "PAUSA" in texto:
 			color = EstiloLED.COLOR_ROJO
+			tamano = Vector2(145, 52)
+		elif "REANUDAR" in texto:
+			color = EstiloLED.COLOR_AMARILLO
+			tamano = Vector2(210, 66)
+			boton.add_theme_font_size_override("font_size", 17)
+			boton.text = "REANUDAR\nJUEGO"
 		elif "MANO" in texto or "MODO" in texto:
 			color = EstiloLED.COLOR_AMARILLO
+			tamano = Vector2(155, 52)
 		EstiloLED.aplicar_estilo_rectangular(boton, color)
+		EstiloLED.conectar_animacion_toque(boton)
+		boton.custom_minimum_size = tamano
+		boton.size = tamano
+		boton.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 func _generar_objeto() -> void:
 	var objeto: Area2D = ESCENA_OBJETO.instantiate()
