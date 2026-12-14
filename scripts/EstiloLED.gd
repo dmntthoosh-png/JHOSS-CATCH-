@@ -130,6 +130,22 @@ static func _animar_boton_tactil(boton: Button, presionado: bool) -> void:
 	var tween := boton.create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.set_parallel(true)
-	var duracion := 0.08 if presionado else 0.12
-	tween.tween_property(boton, "scale", Vector2(0.92, 0.92) if presionado else Vector2.ONE, duracion)
+	var duracion := 0.08 if presionado else 0.55
+	tween.tween_property(boton, "scale", Vector2(0.92, 0.92) if presionado else Vector2.ONE, duracion).set_trans(Tween.TRANS_ELASTIC if not presionado else Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(boton, "modulate", Color(1.35, 1.35, 1.35) if presionado else Color.WHITE, duracion)
+
+
+# Conecta el rebote elástico con destello al tocar el botón.
+# Si el estilo LED ya conectó la animación, no la duplica: solo
+# centra el pivote y lo mantiene centrado cuando cambia el tamaño.
+static func conectar_animacion_toque(btn: Button) -> void:
+	if btn == null:
+		return
+	btn.pivot_offset = btn.size * 0.5
+	if not btn.has_meta("animacion_toque_pivot"):
+		btn.set_meta("animacion_toque_pivot", true)
+		btn.resized.connect(func() -> void:
+			if is_instance_valid(btn):
+				btn.pivot_offset = btn.size * 0.5
+		)
+	aplicar_animacion_tactil(btn)
