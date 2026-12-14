@@ -18,7 +18,7 @@ const ESCENA_OBJETO: PackedScene = preload("res://escenas/Objeto.tscn")
 var puntos: int = 0
 var nivel: int = 1
 var velocidad_base_caida: float = 340.0
-var modo_vertical: bool = false
+var dos_manos: bool = true
 var jefe_activo: bool = false
 var vida_jefe_maxima: int = 100
 var vida_jefe_actual: int = 100
@@ -28,11 +28,12 @@ func _ready() -> void:
 	panel_pausa.visible = false
 	barra_jefe.visible = false
 	timer_spawn.timeout.connect(_generar_objeto)
-	boton_orientacion.pressed.connect(_alternar_orientacion_pantalla)
+	boton_orientacion.pressed.connect(_alternar_modo_manos)
 	boton_pausa.pressed.connect(_abrir_pausa)
 	btn_reanudar.pressed.connect(_reanudar_partida)
 	btn_reiniciar.pressed.connect(_reiniciar_partida)
 	btn_menu_principal.pressed.connect(_volver_menu_principal)
+	_aplicar_modo_manos()
 	_actualizar_pantalla_por_orientacion()
 	_actualizar_hud()
 	for nodo in find_children("*", "Button", true, false):
@@ -68,6 +69,7 @@ func _al_atrapar_objeto(es_danino: bool) -> void:
 	AudioManager.tocar_atrapar()
 	puntos += 10
 	SaveManager.agregar_monedas(25)
+	_actualizar_hud()
 	if jefe_activo:
 		vida_jefe_actual = maxi(vida_jefe_actual - 10, 0)
 		barra_jefe.value = vida_jefe_actual
@@ -77,6 +79,7 @@ func _al_atrapar_objeto(es_danino: bool) -> void:
 		var nuevo_nivel := int(puntos / 100) + 1
 		if nuevo_nivel > nivel:
 			nivel = nuevo_nivel
+			AudioManager.tocar_subir_nivel()
 			timer_spawn.wait_time = maxf(0.45, 1.15 - float(nivel) * 0.08)
 			if nivel % 5 == 0:
 				_activar_jefe()
@@ -97,34 +100,38 @@ func _activar_jefe() -> void:
 	barra_jefe.max_value = vida_jefe_maxima
 	barra_jefe.value = vida_jefe_actual
 	barra_jefe.visible = true
-	label_nivel.text = "¡JEFE NIVEL %d!" % nivel
+	label_nivel.text = "¡JEFE NIVEL %d!  |  MONEDAS: %d" % [nivel, SaveManager.monedas_totales]
 
 func _derrotar_jefe() -> void:
 	jefe_activo = false
 	barra_jefe.visible = false
 	puntos += 100
 	SaveManager.agregar_monedas(50)
+	AudioManager.tocar_jefe_derrotado()
 	_actualizar_hud()
 
 func _actualizar_hud() -> void:
 	label_puntos.text = "PUNTOS: %d" % puntos
-	if not jefe_activo:
+	if jefe_activo:
+		label_nivel.text = "¡JEFE NIVEL %d!  |  MONEDAS: %d" % [nivel, SaveManager.monedas_totales]
+	else:
 		label_nivel.text = "NIVEL: %d  |  MONEDAS: %d" % [nivel, SaveManager.monedas_totales]
 
-func _alternar_orientacion_pantalla() -> void:
+func _alternar_modo_manos() -> void:
 	AudioManager.tocar_atrapar()
-	modo_vertical = not modo_vertical
-	if modo_vertical:
-		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
-	else:
-		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
-	_actualizar_pantalla_por_orientacion()
+	dos_manos = not dos_manos
+	_aplicar_modo_manos()
+
+
+func _aplicar_modo_manos() -> void:
+	# 2 MANOS: gatillos visibles. 1 MANO: gatillos ocultos y arrastre directo.
+	if jugador.has_method("establecer_modo_mano"):
+		jugador.establecer_modo_mano(dos_manos)
+	boton_orientacion.text = "✋ 2 MANOS" if dos_manos else "📱 1 MANO"
 
 func _actualizar_pantalla_por_orientacion() -> void:
 	var pantalla := get_viewport_rect().size
-	var una_mano := pantalla.y > pantalla.x
-	boton_orientacion.text = "📱 1 MANO" if una_mano else "✋ 2 MANOS"
-	if una_mano:
+	if pantalla.y > pantalla.x:
 		jugador.position.x = clampf(jugador.position.x, 60.0, pantalla.x - 60.0)
 	else:
 		jugador.position.y = clampf(jugador.position.y, 110.0, pantalla.y - 80.0)
