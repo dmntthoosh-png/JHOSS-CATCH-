@@ -164,6 +164,7 @@ func _crear_gatillos_tactiles() -> void:
 		var direccion: Vector2 = dato["direccion"]
 		boton.button_down.connect(_al_presionar_gatillo.bind(direccion))
 		boton.button_up.connect(_al_soltar_gatillo.bind(direccion))
+		EstiloLED.conectar_animacion_toque(boton)
 		capa.add_child(boton)
 
 
