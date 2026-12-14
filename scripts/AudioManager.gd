@@ -24,7 +24,7 @@ func _ready() -> void:
 	generador.mix_rate = FRECUENCIA_MUESTREO
 	generador.buffer_length = 0.12
 	reproductor_musica.stream = generador
-	reproductor_musica.volume_db = -10.0
+	reproductor_musica.volume_db = -4.0
 	add_child(reproductor_musica)
 	reproductor_musica.play()
 	playback_musica = reproductor_musica.get_stream_playback()
@@ -60,6 +60,8 @@ func _llenar_buffer_audio(_delta: float) -> void:
 			sfx["tiempo"] += paso_tiempo
 			var t: float = sfx["tiempo"]
 			var duracion: float = sfx["duracion"]
+			if t < 0.0:
+				continue
 			if t >= duracion:
 				sfx_activos.remove_at(j)
 				continue
@@ -75,13 +77,21 @@ func tocar_atrapar() -> void:
 	sfx_activos.append({"tipo": "tono", "freq_inicio": 520.0, "freq_fin": 1040.0, "duracion": 0.11, "tiempo": 0.0, "fase": 0.0, "volumen": 0.32})
 
 func tocar_subir_nivel() -> void:
-	sfx_activos.append({"tipo": "tono", "freq_inicio": 330.0, "freq_fin": 880.0, "duracion": 0.35, "tiempo": 0.0, "fase": 0.0, "volumen": 0.40})
+	# Arpegio ascendente de 4 notas, distinto al de jefe.
+	sfx_activos.append({"tipo": "tono", "freq_inicio": 523.25, "freq_fin": 523.25, "duracion": 0.16, "tiempo": 0.0, "fase": 0.0, "volumen": 0.28})
+	sfx_activos.append({"tipo": "tono", "freq_inicio": 659.25, "freq_fin": 659.25, "duracion": 0.16, "tiempo": -0.12, "fase": 0.0, "volumen": 0.28})
+	sfx_activos.append({"tipo": "tono", "freq_inicio": 783.99, "freq_fin": 783.99, "duracion": 0.16, "tiempo": -0.24, "fase": 0.0, "volumen": 0.30})
+	sfx_activos.append({"tipo": "tono", "freq_inicio": 1046.5, "freq_fin": 1046.5, "duracion": 0.34, "tiempo": -0.36, "fase": 0.0, "volumen": 0.32})
 
 func tocar_compra() -> void:
 	sfx_activos.append({"tipo": "tono", "freq_inicio": 660.0, "freq_fin": 1320.0, "duracion": 0.22, "tiempo": 0.0, "fase": 0.0, "volumen": 0.38})
 
 func tocar_jefe_derrotado() -> void:
-	sfx_activos.append({"tipo": "ruido", "freq_inicio": 180.0, "freq_fin": 40.0, "duracion": 0.55, "tiempo": 0.0, "fase": 0.0, "volumen": 0.50})
+	# Secuencia descendente con ruido final, distinta a subir de nivel.
+	sfx_activos.append({"tipo": "tono", "freq_inicio": 392.0, "freq_fin": 392.0, "duracion": 0.18, "tiempo": 0.0, "fase": 0.0, "volumen": 0.30})
+	sfx_activos.append({"tipo": "tono", "freq_inicio": 329.63, "freq_fin": 329.63, "duracion": 0.18, "tiempo": -0.16, "fase": 0.0, "volumen": 0.30})
+	sfx_activos.append({"tipo": "tono", "freq_inicio": 261.63, "freq_fin": 196.0, "duracion": 0.28, "tiempo": -0.32, "fase": 0.0, "volumen": 0.32})
+	sfx_activos.append({"tipo": "ruido", "freq_inicio": 180.0, "freq_fin": 40.0, "duracion": 0.55, "tiempo": -0.32, "fase": 0.0, "volumen": 0.38})
 
 func tocar_impacto_negativo() -> void:
 	sfx_activos.append({"tipo": "tono", "freq_inicio": 240.0, "freq_fin": 75.0, "duracion": 0.25, "tiempo": 0.0, "fase": 0.0, "volumen": 0.42})
