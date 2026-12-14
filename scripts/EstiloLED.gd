@@ -74,6 +74,7 @@ static func _pintar_led(punto: Vector2, tamano: Vector2, distancia: float, color
 
 
 static func aplicar_estilo_rectangular(boton: Button, color_led: Color) -> void:
+	aplicar_animacion_tactil(boton)
 	if boton == null:
 		return
 	var textura := crear_textura_rectangular(360, 110, color_led)
@@ -109,3 +110,26 @@ static func _aplicar_textura_a_boton(boton: Button, textura: Texture2D) -> void:
 	boton.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
 	boton.add_theme_constant_override("shadow_offset_x", 2)
 	boton.add_theme_constant_override("shadow_offset_y", 2)
+
+
+
+# Animación táctil breve para botones de menú/HUD (no gatillos circulares).
+static func aplicar_animacion_tactil(boton: Button) -> void:
+	if boton == null or boton.has_meta("animacion_tactil"):
+		return
+	boton.set_meta("animacion_tactil", true)
+	boton.button_down.connect(func() -> void: _animar_boton_tactil(boton, true))
+	boton.button_up.connect(func() -> void: _animar_boton_tactil(boton, false))
+	boton.mouse_exited.connect(func() -> void: _animar_boton_tactil(boton, false))
+
+
+static func _animar_boton_tactil(boton: Button, presionado: bool) -> void:
+	if not is_instance_valid(boton):
+		return
+	boton.pivot_offset = boton.size * 0.5
+	var tween := boton.create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_parallel(true)
+	var duracion := 0.08 if presionado else 0.12
+	tween.tween_property(boton, "scale", Vector2(0.92, 0.92) if presionado else Vector2.ONE, duracion)
+	tween.tween_property(boton, "modulate", Color(1.35, 1.35, 1.35) if presionado else Color.WHITE, duracion)
