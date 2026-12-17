@@ -10,10 +10,11 @@ var nivel_turbo: int = 1
 var audio_silenciado: bool = false
 var haptica_activada: bool = true
 
+# IDs de skin sin cambios para no romper partidas; nombres del Laboratorio Marino.
 const CATALOGO_SKINS: Dictionary = {
-	"verde": {"nombre": "Dron Tactical Green", "precio": 0, "color": Color(0.15, 1.0, 0.45, 1.0)},
-	"cian": {"nombre": "Cyber Cyan Interceptor", "precio": 150, "color": Color(0.0, 0.90, 1.0, 1.0)},
-	"carbon": {"nombre": "Stealth Carbon Violet", "precio": 350, "color": Color(0.78, 0.30, 1.0, 1.0)}
+	"verde": {"nombre": "Traje Verde Laboratorio", "precio": 0, "color": Color(0.15, 1.0, 0.45, 1.0)},
+	"cian": {"nombre": "Traje Cian Marino", "precio": 150, "color": Color(0.0, 0.90, 1.0, 1.0)},
+	"carbon": {"nombre": "Traje Carbón Violeta", "precio": 350, "color": Color(0.78, 0.30, 1.0, 1.0)}
 }
 
 func _ready() -> void:
@@ -51,10 +52,13 @@ func agregar_monedas(cantidad: int) -> void:
 	monedas_totales += maxi(0, cantidad)
 	guardar_datos()
 
-func actualizar_record(puntaje: int) -> void:
+func registrar_record(puntaje: int) -> void:
 	if puntaje > record_maximo:
 		record_maximo = puntaje
 		guardar_datos()
+
+func actualizar_record(puntaje: int) -> void:
+	registrar_record(puntaje)
 
 func obtener_color_skin_activa() -> Color:
 	if CATALOGO_SKINS.has(skin_equipada):
