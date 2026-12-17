@@ -1,16 +1,15 @@
 class_name EstiloLED
 extends RefCounted
 
-# Estilo metálico brillante con borde de puntos LED, como los botones
-# JUGAR verde, TIENDA azul, MODO amarillo, PAUSA rojo, VOLVER morado
-# y los gatillos circulares azules.
+# Botones del Laboratorio Marino: metal azul verdoso, interior azul marino
+# y borde de burbujas/LED cian, como la imagen LabMenu de Jhoss.
 
-const COLOR_VERDE := Color(0.15, 1.0, 0.35)
-const COLOR_AZUL := Color(0.1, 0.55, 1.0)
-const COLOR_AMARILLO := Color(1.0, 0.85, 0.1)
-const COLOR_ROJO := Color(1.0, 0.2, 0.2)
-const COLOR_MORADO := Color(0.65, 0.3, 1.0)
-const COLOR_CIAN := Color(0.1, 0.9, 1.0)
+const COLOR_VERDE := Color(0.20, 0.95, 0.62)
+const COLOR_AZUL := Color(0.08, 0.62, 0.92)
+const COLOR_AMARILLO := Color(1.0, 0.82, 0.30)
+const COLOR_ROJO := Color(0.98, 0.36, 0.55)
+const COLOR_MORADO := Color(0.55, 0.42, 0.95)
+const COLOR_CIAN := Color(0.20, 0.95, 0.88)
 
 
 static func crear_textura_rectangular(ancho: int = 360, alto: int = 110, color_led: Color = COLOR_VERDE) -> ImageTexture:
@@ -39,113 +38,98 @@ static func crear_textura_circular(diametro: int = 160, color_led: Color = COLOR
 	return ImageTexture.create_from_image(imagen)
 
 
-static func _sdf_caja_redondeada(punto: Vector2, mitad: Vector2, radio: float) -> float:
-	var q := Vector2(absf(punto.x), absf(punto.y)) - (mitad - Vector2(radio, radio))
-	var exterior := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length()
-	var interior := minf(maxf(q.x, q.y), 0.0)
-	return exterior + interior - radio
-
-
-static func _pintar_led(punto: Vector2, tamano: Vector2, distancia: float, color_led: Color) -> Color:
-	if distancia > 1.0:
-		return Color(0.0, 0.0, 0.0, 0.0)
-	var alfa := clampf(0.5 - distancia, 0.0, 1.0)
-	var t := clampf(punto.y / maxf(tamano.y, 1.0), 0.0, 1.0)
-	# Metal pulido: claro arriba, oscuro abajo, con banda de brillo.
-	var base := Color(0.5, 0.55, 0.62).lerp(Color(0.07, 0.08, 0.11), t)
-	var brillo := exp(-pow((t - 0.26) * 5.0, 2.0)) * 0.38
-	base = Color(minf(base.r + brillo, 1.0), minf(base.g + brillo, 1.0), minf(base.b + brillo, 1.0))
-	# Panel interior oscuro donde va el texto.
-	if distancia < -16.0:
-		base = base.lerp(Color(0.03, 0.04, 0.07), 0.78)
-	elif distancia < -12.0:
-		base = base.lerp(color_led.darkened(0.35), 0.55)
-	# Puntos LED repartidos por la franja del borde.
-	var paso := 18.0
-	var centro_punto := Vector2(roundf((punto.x - 9.0) / paso) * paso + 9.0, roundf((punto.y - 9.0) / paso) * paso + 9.0)
-	var distancia_punto := punto.distance_to(centro_punto)
-	if distancia > -16.0 and distancia_punto < 5.0:
-		var fuerza := clampf(1.0 - distancia_punto / 5.0, 0.0, 1.0)
-		base = base.lerp(color_led.lightened(0.35), 0.35 + fuerza * 0.65)
-	# Filo luminoso exterior.
-	if distancia > -3.0:
-		base = base.lerp(color_led, 0.9)
-	return Color(base.r, base.g, base.b, alfa)
-
-
-static func aplicar_estilo_rectangular(boton: Button, color_led: Color) -> void:
-	aplicar_animacion_tactil(boton)
-	if boton == null:
-		return
-	var textura := crear_textura_rectangular(360, 110, color_led)
-	_aplicar_textura_a_boton(boton, textura)
-
-
-static func aplicar_estilo_circular(boton: Button, color_led: Color) -> void:
-	if boton == null:
-		return
-	var textura := crear_textura_circular(160, color_led)
-	_aplicar_textura_a_boton(boton, textura)
-
-
-static func _aplicar_textura_a_boton(boton: Button, textura: Texture2D) -> void:
-	for estado in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var estilo := StyleBoxTexture.new()
-		estilo.texture = textura
-		estilo.content_margin_left = 18.0
-		estilo.content_margin_right = 18.0
-		estilo.content_margin_top = 10.0
-		estilo.content_margin_bottom = 10.0
-		if estado == "pressed":
-			estilo.modulate_color = Color(0.72, 0.72, 0.78)
-		elif estado == "hover":
-			estilo.modulate_color = Color(1.12, 1.12, 1.12)
-		elif estado == "disabled":
-			estilo.modulate_color = Color(0.55, 0.55, 0.6, 0.85)
-		boton.add_theme_stylebox_override(estado, estilo)
+static func aplicar_boton_rectangular(boton: Button, color_led: Color = COLOR_VERDE) -> void:
+	var normal := crear_textura_rectangular(360, 110, color_led)
+	var hover := crear_textura_rectangular(360, 110, color_led.lightened(0.25))
+	var presionado := crear_textura_rectangular(360, 110, color_led.darkened(0.25))
+	boton.add_theme_stylebox_override("normal", _estilo_con_textura(normal))
+	boton.add_theme_stylebox_override("hover", _estilo_con_textura(hover))
+	boton.add_theme_stylebox_override("pressed", _estilo_con_textura(presionado))
+	boton.add_theme_stylebox_override("focus", _estilo_con_textura(hover))
+	boton.add_theme_stylebox_override("disabled", _estilo_con_textura(crear_textura_rectangular(360, 110, Color(0.45, 0.60, 0.65))))
 	boton.add_theme_color_override("font_color", Color.WHITE)
 	boton.add_theme_color_override("font_hover_color", Color.WHITE)
 	boton.add_theme_color_override("font_pressed_color", Color.WHITE)
-	boton.add_theme_color_override("font_focus_color", Color.WHITE)
-	boton.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
+	boton.add_theme_color_override("font_disabled_color", Color(0.80, 0.90, 0.92))
+	boton.add_theme_color_override("font_shadow_color", Color(0.0, 0.15, 0.22, 0.95))
 	boton.add_theme_constant_override("shadow_offset_x", 2)
-	boton.add_theme_constant_override("shadow_offset_y", 2)
+	boton.add_theme_constant_override("shadow_offset_y", 3)
+	boton.custom_minimum_size.y = maxf(boton.custom_minimum_size.y, 52.0)
+	boton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not boton.pressed.is_connected(_animar_pulso.bind(boton)):
+		boton.pressed.connect(_animar_pulso.bind(boton))
 
 
+static func aplicar_boton_circular(boton: Button, color_led: Color = COLOR_AZUL) -> void:
+	var normal := crear_textura_circular(160, color_led)
+	var hover := crear_textura_circular(160, color_led.lightened(0.25))
+	var presionado := crear_textura_circular(160, color_led.darkened(0.25))
+	boton.add_theme_stylebox_override("normal", _estilo_con_textura(normal))
+	boton.add_theme_stylebox_override("hover", _estilo_con_textura(hover))
+	boton.add_theme_stylebox_override("pressed", _estilo_con_textura(presionado))
+	boton.add_theme_stylebox_override("focus", _estilo_con_textura(hover))
+	boton.add_theme_color_override("font_color", Color.WHITE)
+	boton.add_theme_color_override("font_hover_color", Color.WHITE)
+	boton.add_theme_color_override("font_pressed_color", Color.WHITE)
+	boton.add_theme_color_override("font_shadow_color", Color(0.0, 0.15, 0.22, 0.95))
+	boton.add_theme_constant_override("shadow_offset_x", 2)
+	boton.add_theme_constant_override("shadow_offset_y", 3)
+	if not boton.pressed.is_connected(_animar_pulso.bind(boton)):
+		boton.pressed.connect(_animar_pulso.bind(boton))
 
-# Animación táctil breve para botones de menú/HUD (no gatillos circulares).
-static func aplicar_animacion_tactil(boton: Button) -> void:
-	if boton == null or boton.has_meta("animacion_tactil"):
-		return
-	boton.set_meta("animacion_tactil", true)
-	boton.button_down.connect(func() -> void: _animar_boton_tactil(boton, true))
-	boton.button_up.connect(func() -> void: _animar_boton_tactil(boton, false))
-	boton.mouse_exited.connect(func() -> void: _animar_boton_tactil(boton, false))
+
+static func _estilo_con_textura(textura: Texture2D) -> StyleBoxTexture:
+	var estilo := StyleBoxTexture.new()
+	estilo.texture = textura
+	estilo.texture_margin_left = 28.0
+	estilo.texture_margin_top = 24.0
+	estilo.texture_margin_right = 28.0
+	estilo.texture_margin_bottom = 24.0
+	estilo.content_margin_left = 24.0
+	estilo.content_margin_top = 14.0
+	estilo.content_margin_right = 24.0
+	estilo.content_margin_bottom = 14.0
+	return estilo
 
 
-static func _animar_boton_tactil(boton: Button, presionado: bool) -> void:
-	if not is_instance_valid(boton):
+static func _animar_pulso(boton: Button) -> void:
+	if not is_instance_valid(boton) or not boton.is_inside_tree():
 		return
 	boton.pivot_offset = boton.size * 0.5
 	var tween := boton.create_tween()
-	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.set_parallel(true)
-	var duracion := 0.08 if presionado else 0.55
-	tween.tween_property(boton, "scale", Vector2(0.92, 0.92) if presionado else Vector2.ONE, duracion).set_trans(Tween.TRANS_ELASTIC if not presionado else Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(boton, "modulate", Color(1.35, 1.35, 1.35) if presionado else Color.WHITE, duracion)
+	tween.tween_property(boton, "scale", Vector2(0.94, 0.94), 0.07)
+	tween.tween_property(boton, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-# Conecta el rebote elástico con destello al tocar el botón.
-# Si el estilo LED ya conectó la animación, no la duplica: solo
-# centra el pivote y lo mantiene centrado cuando cambia el tamaño.
-static func conectar_animacion_toque(btn: Button) -> void:
-	if btn == null:
-		return
-	btn.pivot_offset = btn.size * 0.5
-	if not btn.has_meta("animacion_toque_pivot"):
-		btn.set_meta("animacion_toque_pivot", true)
-		btn.resized.connect(func() -> void:
-			if is_instance_valid(btn):
-				btn.pivot_offset = btn.size * 0.5
-		)
-	aplicar_animacion_tactil(btn)
+static func _pintar_led(punto: Vector2, tamano: Vector2, distancia: float, color_led: Color) -> Color:
+	if distancia > 0.0:
+		return Color(0, 0, 0, 0)
+	var t := clampf(punto.y / maxf(tamano.y, 1.0), 0.0, 1.0)
+	# Metal del laboratorio: turquesa arriba, azul marino abajo.
+	var base := Color(0.10, 0.55, 0.62).lerp(Color(0.015, 0.16, 0.28), t)
+	if distancia > -7.0:
+		return base.lightened(0.45)
+	if distancia > -13.0:
+		return base.darkened(0.35)
+	var interior := Color(0.012, 0.13, 0.24).lerp(Color(0.02, 0.28, 0.38), 1.0 - t)
+	var brillo_superior := smoothstep(0.45, 0.0, t) * 0.16
+	interior = interior.lightened(brillo_superior)
+	# Burbujas/LED en el borde interior.
+	var cerca_borde := distancia > -24.0
+	if cerca_borde:
+		var paso := 18.0
+		var celda := Vector2(fposmod(punto.x, paso), fposmod(punto.y, paso))
+		if celda.distance_to(Vector2(paso, paso) * 0.5) < 3.4:
+			return color_led.lightened(0.35)
+	# Burbujitas suaves dentro del botón.
+	var burbuja := Vector2(fposmod(punto.x + punto.y * 0.35, 46.0), fposmod(punto.y, 34.0))
+	if burbuja.distance_to(Vector2(23.0, 17.0)) < 2.2:
+		interior = interior.lerp(Color(0.65, 0.98, 1.0), 0.35)
+	return interior
+
+
+static func _sdf_caja_redondeada(p: Vector2, mitad: Vector2, radio: float) -> float:
+	var q := Vector2(absf(p.x), absf(p.y)) - (mitad - Vector2(radio, radio))
+	var exterior := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length()
+	var interior := minf(maxf(q.x, q.y), 0.0)
+	return exterior + interior - radio
