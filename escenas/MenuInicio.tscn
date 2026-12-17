@@ -53,26 +53,26 @@ stretch_mode = 5
 layout_mode = 2
 theme_override_colors/font_color = Color(0.15, 1, 0.45, 1)
 theme_override_font_sizes/font_size = 48
-text = "JHOSS CATCH"
+text = "JHOSS-CATCH · CÓDEX DE COMBATE"
 horizontal_alignment = 1
 
 [node name="LabelRecord" type="Label" parent="ContenedorCentral"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "RÉCORD: 0  |  MONEDAS: 0"
+text = "Comandante Jhoss en cápsula · ❤️❤️❤️ · RÉCORD: 0"
 horizontal_alignment = 1
 
 [node name="BtnJugar" type="Button" parent="ContenedorCentral"]
 custom_minimum_size = Vector2(280, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "▶ JUGAR AHORA"
+text = "▶ INICIAR ENLACE / CONTINUAR"
 
 [node name="BtnTienda" type="Button" parent="ContenedorCentral"]
 custom_minimum_size = Vector2(280, 50)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "🛒 TIENDA DE SKINS"
+text = "🛒 CATÁLOGO DE NAVES"
 
 [node name="BtnSilenciar" type="Button" parent="ContenedorCentral"]
 custom_minimum_size = Vector2(280, 48)
