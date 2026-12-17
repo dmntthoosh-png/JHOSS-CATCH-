@@ -6,12 +6,12 @@ signal tienda_cerrada
 # se usan sus nombres reales monedas_totales, skins_desbloqueadas,
 # skin_equipada y guardar_datos().
 const SKINS: Array[Dictionary] = [
-	{"id": "verde_neon", "nombre": "VERDE NEÓN · FLECHA", "precio": 0, "color": Color(0.15, 1.0, 0.35)},
-	{"id": "cian_caza", "nombre": "CIAN CAZA · CAZA", "precio": 50, "color": Color(0.1, 0.9, 1.0)},
-	{"id": "dorado_solar", "nombre": "DORADO SOLAR · ESTRELLA", "precio": 100, "color": Color(1.0, 0.8, 0.1)},
-	{"id": "purpura_plasma", "nombre": "PÚRPURA PLASMA · ROMBO", "precio": 200, "color": Color(0.7, 0.3, 1.0)},
-	{"id": "carmesi_titan", "nombre": "CARMESÍ TITÁN · ACORAZADO", "precio": 350, "color": Color(1.0, 0.15, 0.25)},
-	{"id": "blanco_espectro", "nombre": "BLANCO ESPECTRO · CORONA", "precio": 500, "color": Color(0.95, 0.97, 1.0)},
+	{"id": "verde_neon", "nombre": "VORTEX HUNTER · NV.1-4", "precio": 0, "color": Color(0.15, 1.0, 0.35)},
+	{"id": "cian_caza", "nombre": "TITAN BREAKER · NV.1-4", "precio": 50, "color": Color(0.1, 0.9, 1.0)},
+	{"id": "dorado_solar", "nombre": "NIGHTSHADE · NV.1-4", "precio": 100, "color": Color(1.0, 0.8, 0.1)},
+	{"id": "purpura_plasma", "nombre": "AURA PHANTOM · NV.1-4", "precio": 200, "color": Color(0.7, 0.3, 1.0)},
+	{"id": "carmesi_titan", "nombre": "STORM REAPER · NV.1-4", "precio": 350, "color": Color(1.0, 0.15, 0.25)},
+	{"id": "blanco_espectro", "nombre": "NEXUS CRUSADER · NV.1-4", "precio": 500, "color": Color(0.95, 0.97, 1.0)},
 ]
 const EQUIVALENCIAS: Dictionary = {
 	"verde": "verde_neon",
