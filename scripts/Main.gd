@@ -166,4 +166,4 @@ func _reiniciar_partida() -> void:
 func _volver_menu_principal() -> void:
 	AudioManager.tocar_atrapar()
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://escenas/MenuInicio.tscn")
+	get_tree().change_scene_to_file("res://escenas/LabMenu.tscn")

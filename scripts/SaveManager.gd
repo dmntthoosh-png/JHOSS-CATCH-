@@ -8,6 +8,7 @@ var skin_equipada: String = "verde"
 var skins_desbloqueadas: Array[String] = ["verde"]
 var nivel_turbo: int = 1
 var audio_silenciado: bool = false
+var haptica_activada: bool = true
 
 const CATALOGO_SKINS: Dictionary = {
 	"verde": {"nombre": "Dron Tactical Green", "precio": 0, "color": Color(0.15, 1.0, 0.45, 1.0)},
@@ -26,6 +27,7 @@ func guardar_datos() -> void:
 	config.set_value("personalizacion", "skins_desbloqueadas", skins_desbloqueadas)
 	config.set_value("mejoras", "nivel_turbo", nivel_turbo)
 	config.set_value("ajustes", "audio_silenciado", audio_silenciado)
+	config.set_value("ajustes", "haptica_activada", haptica_activada)
 	config.save(RUTA_GUARDADO)
 
 func cargar_datos() -> void:
@@ -42,18 +44,22 @@ func cargar_datos() -> void:
 		skins_desbloqueadas.append(str(s))
 	nivel_turbo = clampi(config.get_value("mejoras", "nivel_turbo", 1), 1, 5)
 	audio_silenciado = config.get_value("ajustes", "audio_silenciado", false)
+	# Guardados anteriores no traen esta clave: háptica activada por defecto.
+	haptica_activada = config.get_value("ajustes", "haptica_activada", true)
 
 func agregar_monedas(cantidad: int) -> void:
-	monedas_totales += max(0, cantidad)
+	monedas_totales += maxi(0, cantidad)
 	guardar_datos()
 
-func actualizar_record(puntaje_actual: int) -> void:
-	if puntaje_actual > record_maximo:
-		record_maximo = puntaje_actual
+func actualizar_record(puntaje: int) -> void:
+	if puntaje > record_maximo:
+		record_maximo = puntaje
 		guardar_datos()
 
 func obtener_color_skin_activa() -> Color:
-	return CATALOGO_SKINS.get(skin_equipada, CATALOGO_SKINS["verde"])["color"]
+	if CATALOGO_SKINS.has(skin_equipada):
+		return CATALOGO_SKINS[skin_equipada]["color"]
+	return CATALOGO_SKINS["verde"]["color"]
 
 func obtener_multiplicador_velocidad() -> float:
-	return 1.0 + (nivel_turbo - 1) * 0.12
+	return 1.0 + float(nivel_turbo - 1) * 0.12
