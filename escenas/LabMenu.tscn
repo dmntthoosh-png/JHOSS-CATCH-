@@ -224,7 +224,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.78, 0.88, 1)
 theme_override_font_sizes/font_size = 24
-text = "🛸 VENTANA DE CABINA"
+text = "🛸 SECTOR BRIEF · CÓDEX DE COMBATE"
 
 [node name="VentanaCabina" type="PanelContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer"]
 unique_name_in_owner = true
@@ -374,7 +374,7 @@ custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 29
-text = "🚀 DESPEGAR / JUGAR"
+text = "🚀 INICIAR ENLACE / DESPEGAR"
 
 [node name="HBoxBotones" type="HBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer"]
 layout_mode = 2
