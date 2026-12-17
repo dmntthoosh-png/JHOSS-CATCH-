@@ -130,3 +130,48 @@ func _al_pulsar_skin(id_skin: String) -> void:
 func _al_volver() -> void:
 	hide()
 	tienda_cerrada.emit()
+
+func _enter_tree() -> void:
+	call_deferred("_aplicar_tema_lab")
+
+
+func _aplicar_tema_lab() -> void:
+	# Tienda del Laboratorio Marino con recorte de controles de la imagen.
+	TemaLab.aplicar_panel(self, TemaLab.AMARILLO)
+	var vbox := get_node_or_null("VBoxTienda") as VBoxContainer
+	if vbox != null:
+		vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+		vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		if vbox.get_node_or_null("ImagenTiendaLab") == null:
+			var imagen := TemaLab.textura_recorte(TemaLab.REGION_CONTROLES, 92.0)
+			imagen.name = "ImagenTiendaLab"
+			vbox.add_child(imagen)
+			vbox.move_child(imagen, 0)
+		for hijo in vbox.get_children():
+			if hijo is Label:
+				(hijo as Label).add_theme_color_override("font_color", TemaLab.CIAN_SUAVE)
+				(hijo as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			if hijo is Button:
+				(hijo as Button).custom_minimum_size.y = maxf((hijo as Button).custom_minimum_size.y, 52.0)
+				(hijo as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if etiqueta_saldo != null:
+		TemaLab.aplicar_etiqueta_hud(etiqueta_saldo, TemaLab.AMARILLO)
+	for nodo in find_children("*", "VBoxContainer", true, false):
+		if (nodo as VBoxContainer).get_child_count() > 2:
+			vbox = nodo as VBoxContainer
+			break
+
+	if vbox != null and vbox.get_node_or_null("ImagenTiendaLab") == null:
+		var vbox_vacio := get_node_or_null("VBoxTienda") as VBoxContainer
+		var imagen_lab := vbox_vacio.get_node_or_null("ImagenTiendaLab") as TextureRect if vbox_vacio != null else null
+		if imagen_lab != null:
+			imagen_lab.reparent(vbox)
+			vbox.move_child(imagen_lab, 0)
+		for hijo in vbox.get_children():
+			if hijo is Label:
+				(hijo as Label).add_theme_color_override("font_color", TemaLab.CIAN_SUAVE)
+				(hijo as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			if hijo is Button:
+				(hijo as Button).custom_minimum_size.y = maxf((hijo as Button).custom_minimum_size.y, 52.0)
+				(hijo as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
