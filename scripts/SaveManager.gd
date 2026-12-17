@@ -35,22 +35,31 @@ func cargar_datos() -> void:
 	if config.load(RUTA_GUARDADO) != OK:
 		guardar_datos()
 		return
-	monedas_totales = int(config.get_value("progreso", "monedas_totales", 0))
-	record_maximo = int(config.get_value("progreso", "record_maximo", 0))
-	skin_equipada = String(config.get_value("personalizacion", "skin_equipada", "verde"))
-	var skins_guardadas: Array = config.get_value("personalizacion", "skins_desbloqueadas", ["verde"])
+	monedas_totales = config.get_value("progreso", "monedas_totales", 0)
+	record_maximo = config.get_value("progreso", "record_maximo", 0)
+	skin_equipada = config.get_value("personalizacion", "skin_equipada", "verde")
+	var guardadas = config.get_value("personalizacion", "skins_desbloqueadas", ["verde"])
 	skins_desbloqueadas.clear()
-	for skin in skins_guardadas:
-		skins_desbloqueadas.append(String(skin))
-	if skins_desbloqueadas.is_empty():
-		skins_desbloqueadas.append("verde")
-	if not CATALOGO_SKINS.has(skin_equipada):
-		skin_equipada = "verde"
-	nivel_turbo = int(config.get_value("mejoras", "nivel_turbo", 1))
-	audio_silenciado = bool(config.get_value("ajustes", "audio_silenciado", false))
+	for s in guardadas:
+		skins_desbloqueadas.append(str(s))
+	nivel_turbo = clampi(config.get_value("mejoras", "nivel_turbo", 1), 1, 5)
+	audio_silenciado = config.get_value("ajustes", "audio_silenciado", false)
 	# Guardados anteriores no traen esta clave: háptica activada por defecto.
-	haptica_activada = bool(config.get_value("ajustes", "haptica_activada", true))
+	haptica_activada = config.get_value("ajustes", "haptica_activada", true)
+
+func agregar_monedas(cantidad: int) -> void:
+	monedas_totales += maxi(0, cantidad)
+	guardar_datos()
+
+func actualizar_record(puntaje: int) -> void:
+	if puntaje > record_maximo:
+		record_maximo = puntaje
+		guardar_datos()
 
 func obtener_color_skin_activa() -> Color:
-	var datos_skin: Dictionary = CATALOGO_SKINS.get(skin_equipada, CATALOGO_SKINS["verde"])
-	return datos_skin.get("color", Color(0.15, 1.0, 0.45, 1.0))
+	if CATALOGO_SKINS.has(skin_equipada):
+		return CATALOGO_SKINS[skin_equipada]["color"]
+	return CATALOGO_SKINS["verde"]["color"]
+
+func obtener_multiplicador_velocidad() -> float:
+	return 1.0 + float(nivel_turbo - 1) * 0.12
