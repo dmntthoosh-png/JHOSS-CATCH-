@@ -167,3 +167,60 @@ func _volver_menu_principal() -> void:
 	AudioManager.tocar_atrapar()
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://escenas/LabMenu.tscn")
+
+func _enter_tree() -> void:
+	call_deferred("_aplicar_tema_lab")
+
+
+func _aplicar_tema_lab() -> void:
+	# Fondo: shader cuadrícula/burbujas + imagen real de Jhoss tenue.
+	var fondo := get_node_or_null("Fondo") as ColorRect
+	if fondo != null:
+		var material := ShaderMaterial.new()
+		material.shader = load("res://shaders/bg_grid_bubbles.gdshader") as Shader
+		fondo.material = material
+		fondo.color = Color(0.012, 0.13, 0.18, 1.0)
+	if get_node_or_null("ImagenFondoLab") == null:
+		var imagen := TextureRect.new()
+		imagen.name = "ImagenFondoLab"
+		imagen.texture = TemaLab.imagen()
+		imagen.modulate = Color(1, 1, 1, 0.16)
+		imagen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		imagen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		imagen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		imagen.set_anchors_preset(Control.PRESET_FULL_RECT)
+		imagen.offset_left = -1280.0
+		imagen.offset_top = -720.0
+		imagen.offset_right = 1280.0
+		imagen.offset_bottom = 720.0
+		add_child(imagen)
+		move_child(imagen, 1)
+	# HUD del laboratorio: paneles redondeados cian/azul marino.
+	TemaLab.aplicar_etiqueta_hud(label_puntos, TemaLab.CIAN_SUAVE)
+	TemaLab.aplicar_etiqueta_hud(label_nivel, TemaLab.AMARILLO)
+	barra_jefe.add_theme_stylebox_override("background", TemaLab.estilo(Color(0.02, 0.10, 0.14, 0.9), TemaLab.ROSA, 12, 2))
+	barra_jefe.add_theme_stylebox_override("fill", TemaLab.estilo(TemaLab.ROSA, TemaLab.ROSA, 12, 0))
+	boton_pausa.text = "⏸️"
+	boton_pausa.custom_minimum_size = Vector2(64, 56)
+	boton_orientacion.custom_minimum_size.y = maxf(boton_orientacion.custom_minimum_size.y, 52.0)
+	# Pausa / fin de partida: panel marino con recorte del avatar de la imagen.
+	panel_pausa.add_theme_stylebox_override("panel", TemaLab.estilo(Color(0.012, 0.10, 0.18, 0.90), TemaLab.AMARILLO, 24, 3))
+	var vbox := get_node_or_null("HUD/PanelPausa/VBoxPausa") as VBoxContainer
+	if vbox != null:
+		vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		if vbox.get_node_or_null("ImagenPausaLab") == null:
+			var imagen_pausa := TemaLab.textura_recorte(TemaLab.REGION_AVATAR, 120.0)
+			imagen_pausa.name = "ImagenPausaLab"
+			vbox.add_child(imagen_pausa)
+			vbox.move_child(imagen_pausa, 0)
+		for hijo in vbox.get_children():
+			if hijo is Label:
+				(hijo as Label).text = "⏸️ PAUSA DEL LABORATORIO"
+				(hijo as Label).add_theme_color_override("font_color", TemaLab.CIAN_SUAVE)
+			if hijo is Button:
+				(hijo as Button).custom_minimum_size.y = maxf((hijo as Button).custom_minimum_size.y, 54.0)
+				(hijo as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_reanudar.text = "▶️ REANUDAR MISIÓN"
+	btn_reiniciar.text = "↻ REINICIAR MISIÓN"
+	btn_menu_principal.text = "🧪 VOLVER AL LAB"

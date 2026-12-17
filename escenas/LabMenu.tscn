@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/LabMenu.gd" id="1"]
 [ext_resource type="Shader" path="res://shaders/bg_grid_bubbles.gdshader" id="2"]
@@ -6,9 +6,22 @@
 [ext_resource type="Script" path="res://scripts/VitalGraph.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/TiendaUI.gd" id="5"]
 [ext_resource type="Texture2D" path="res://assets/portada_inicio.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/labmenu_referencia.png" id="7"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fondo"]
 shader = ExtResource("2")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_escaner"]
+atlas = ExtResource("7")
+region = Rect2(80, 350, 700, 1400)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_avatar"]
+atlas = ExtResource("7")
+region = Rect2(870, 460, 560, 520)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tanque"]
+atlas = ExtResource("7")
+region = Rect2(1190, 1010, 260, 500)
 
 [node name="LabMenu" type="Control"]
 layout_mode = 3
@@ -29,6 +42,19 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.012, 0.13, 0.18, 1)
 
+[node name="ImagenFondo" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.20)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Margen" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -43,16 +69,20 @@ theme_override_constants/margin_bottom = 16
 
 [node name="VBoxPrincipal" type="VBoxContainer" parent="Margen"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Margen/VBoxPrincipal"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="LabelTitulo" type="Label" parent="Margen/VBoxPrincipal/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.75, 1, 0.98, 1)
 theme_override_colors/font_shadow_color = Color(0, 0.25, 0.35, 0.9)
 theme_override_constants/shadow_offset_x = 3
@@ -65,6 +95,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 54)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 20
 text = "⚠️ ALERTA"
 
@@ -72,12 +103,14 @@ text = "⚠️ ALERTA"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 54)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 20
 text = "🔊 AUDIO ON"
 
 [node name="Columnas" type="GridContainer" parent="Margen/VBoxPrincipal"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
@@ -91,6 +124,8 @@ size_flags_vertical = 3
 
 [node name="MargenIzq" type="MarginContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaIzquierda"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 16
@@ -98,10 +133,13 @@ theme_override_constants/margin_bottom = 16
 
 [node name="VBoxIzq" type="VBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaIzquierda/MargenIzq"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 10
 
 [node name="LabelEscaner" type="Label" parent="Margen/VBoxPrincipal/Columnas/ColumnaIzquierda/MargenIzq/VBoxIzq"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.55, 1, 0.95, 1)
 theme_override_font_sizes/font_size = 24
 text = "🔬 VISOR ESCÁNER · X-RAY"
@@ -110,9 +148,22 @@ text = "🔬 VISOR ESCÁNER · X-RAY"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 250)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 clip_contents = true
 script = ExtResource("3")
+
+[node name="ImagenEscaner" type="TextureRect" parent="Margen/VBoxPrincipal/Columnas/ColumnaIzquierda/MargenIzq/VBoxIzq/ScannerView"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_escaner")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LaserLine" type="Line2D" parent="Margen/VBoxPrincipal/Columnas/ColumnaIzquierda/MargenIzq/VBoxIzq/ScannerView"]
 unique_name_in_owner = true
@@ -125,6 +176,7 @@ antialiased = true
 [node name="LabelMetricas" type="Label" parent="Margen/VBoxPrincipal/Columnas/ColumnaIzquierda/MargenIzq/VBoxIzq"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.88, 1, 0.98, 1)
 theme_override_font_sizes/font_size = 19
 text = "X-RAY: sujeto Jhoss detectado"
@@ -134,6 +186,7 @@ autowrap_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 text = "🖐️ INICIAR ESCÁNEO TÁCTIL"
 
@@ -141,6 +194,7 @@ text = "🖐️ INICIAR ESCÁNEO TÁCTIL"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
+size_flags_horizontal = 3
 max_value = 100.0
 show_percentage = true
 
@@ -152,6 +206,8 @@ size_flags_vertical = 3
 
 [node name="MargenDer" type="MarginContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 16
@@ -159,10 +215,13 @@ theme_override_constants/margin_bottom = 16
 
 [node name="VBoxDer" type="VBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 9
 
 [node name="LabelCabina" type="Label" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.78, 0.88, 1)
 theme_override_font_sizes/font_size = 24
 text = "🛸 VENTANA DE CABINA"
@@ -171,26 +230,46 @@ text = "🛸 VENTANA DE CABINA"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="HBoxCabina" type="HBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/VentanaCabina"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="AvatarPiloto" type="Control" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/VentanaCabina/HBoxCabina"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(168, 168)
 layout_mode = 2
+size_flags_vertical = 3
 clip_contents = true
 script = ExtResource("3")
 modo_avatar = true
 
+[node name="ImagenAvatar" type="TextureRect" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/VentanaCabina/HBoxCabina/AvatarPiloto"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_avatar")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="VBoxPiloto" type="VBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/VentanaCabina/HBoxCabina"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 8
 
 [node name="LabelPiloto" type="Label" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/VentanaCabina/HBoxCabina/VBoxPiloto"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.92, 0.55, 1)
 theme_override_font_sizes/font_size = 25
 text = "Piloto Comandante Jhoss\n⭐ LV 57 · Laboratorio Marino"
@@ -199,28 +278,33 @@ autowrap_mode = 2
 [node name="LabelDatos" type="Label" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/VentanaCabina/HBoxCabina/VBoxPiloto"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.9, 1, 1, 1)
 theme_override_font_sizes/font_size = 20
 text = "🏆 Récord: 0"
 autowrap_mode = 2
 
-[node name="Portada" type="TextureRect" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/VentanaCabina/HBoxCabina"]
-modulate = Color(1, 1, 1, 0.92)
-custom_minimum_size = Vector2(140, 168)
+[node name="TanqueEnergia" type="TextureRect" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/VentanaCabina/HBoxCabina"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 168)
 layout_mode = 2
-size_flags_horizontal = 3
-texture = ExtResource("6")
+size_flags_vertical = 3
+mouse_filter = 2
+texture = SubResource("AtlasTexture_tanque")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="LabelVitales" type="Label" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.55, 1, 0.72, 1)
 theme_override_font_sizes/font_size = 21
 text = "❤️ SIGNOS VITALES · ECG EN TIEMPO REAL"
 
 [node name="HBoxVital" type="HBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
 [node name="VitalGraph" type="Control" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/HBoxVital"]
@@ -228,17 +312,20 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 clip_contents = true
 script = ExtResource("4")
 
 [node name="VBoxVitalBtns" type="VBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/HBoxVital"]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 8
 
 [node name="BtnVitalMas" type="Button" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/HBoxVital/VBoxVitalBtns"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(58, 40)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 26
 text = "+"
 
@@ -246,18 +333,21 @@ text = "+"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(58, 40)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 22
 text = "▲"
 
 [node name="LabelEnergia" type="Label" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
 theme_override_font_sizes/font_size = 20
 text = "🔋 TANQUE DE ENERGÍA · 72%"
 
 [node name="HBoxEnergia" type="HBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
 [node name="BarraEnergia" type="ProgressBar" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/HBoxEnergia"]
@@ -272,8 +362,9 @@ show_percentage = false
 
 [node name="BtnRecargar" type="Button" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/HBoxEnergia"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 44)
+custom_minimum_size = Vector2(150, 48)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 19
 text = "↻ RECARGAR"
 
@@ -281,11 +372,13 @@ text = "↻ RECARGAR"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 29
 text = "🚀 DESPEGAR / JUGAR"
 
 [node name="HBoxBotones" type="HBoxContainer" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
 [node name="BtnTienda" type="Button" parent="Margen/VBoxPrincipal/Columnas/ColumnaDerecha/MargenDer/VBoxDer/HBoxBotones"]
@@ -293,6 +386,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 21
 text = "🛒 MEJORAS / TIENDA"
 
@@ -301,6 +395,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 21
 text = "⚙️ AJUSTES"
 
@@ -332,6 +427,8 @@ offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
 [node name="PanelAjustes" type="Panel" parent="."]
 unique_name_in_owner = true
@@ -360,31 +457,47 @@ offset_right = -28.0
 offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ImagenAjustes" type="TextureRect" parent="PanelAjustes/VBoxAjustes"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+texture = SubResource("AtlasTexture_avatar")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LabelAjustes" type="Label" parent="PanelAjustes/VBoxAjustes"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.92, 0.55, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 text = "⚙️ AJUSTES DEL LABORATORIO"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="BtnAjusteAudio" type="Button" parent="PanelAjustes/VBoxAjustes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
 text = "🔊 AUDIO: ON"
 
 [node name="BtnAjusteHaptica" type="Button" parent="PanelAjustes/VBoxAjustes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
+custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
 text = "📳 HÁPTICA ANDROID: ON"
 
 [node name="LabelAyudaAjustes" type="Label" parent="PanelAjustes/VBoxAjustes"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.88, 1, 0.98, 1)
 theme_override_font_sizes/font_size = 18
 text = "Los ajustes se guardan con tu partida. La háptica vibra en Android al escanear, recargar y despegar."
@@ -393,14 +506,16 @@ horizontal_alignment = 1
 
 [node name="EspaciadorAjustes" type="Control" parent="PanelAjustes/VBoxAjustes"]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="BtnCerrarAjustes" type="Button" parent="PanelAjustes/VBoxAjustes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 58)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
 text = "⬅️ VOLVER"
 
 [node name="PanelAlerta" type="Panel" parent="."]
@@ -430,33 +545,50 @@ offset_right = -28.0
 offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ImagenAlerta" type="TextureRect" parent="PanelAlerta/VBoxAlerta"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+texture = SubResource("AtlasTexture_escaner")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LabelAlertaTitulo" type="Label" parent="PanelAlerta/VBoxAlerta"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.62, 0.62, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 text = "⚠️ ALERTA DEL LABORATORIO"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="LabelAlertaTexto" type="Label" parent="PanelAlerta/VBoxAlerta"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.92, 1, 1, 1)
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 20
 text = "Laboratorio marino estable."
 autowrap_mode = 2
 
 [node name="EspaciadorAlerta" type="Control" parent="PanelAlerta/VBoxAlerta"]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="BtnCerrarAlerta" type="Button" parent="PanelAlerta/VBoxAlerta"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 58)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 23
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
 text = "✅ ENTENDIDO / VOLVER"
 
 [node name="AudioLab" type="AudioStreamPlayer" parent="."]

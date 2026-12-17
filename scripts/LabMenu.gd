@@ -1,9 +1,10 @@
 extends Control
 ## Menú principal JHOSS-CATCH LAB (Cute Sci-Fi / Laboratorio Marino).
-## Reemplaza el arranque de MenuInicio, que se conserva como respaldo.
-## Jugar abre la escena real Main y la tienda reutiliza TiendaUI.gd,
-## que construye su propia interfaz, así no se rompe gameplay ni guardado.
-## Las rutas usan nombres únicos (%Nombre), sin ../../ frágiles.
+## Raíz Control con Anchor Preset Full Rect; VBox/HBox con Size Flags Expand.
+## En celular vertical las dos columnas se apilan y se adaptan sin cortes:
+## se reducen mínimos/fuentes, se oculta el tanque decorativo y los paneles
+## flotantes se ajustan al ancho/alto disponible. Botones táctiles >= 48 px.
+## La imagen real de Jhoss se ve en fondo, escáner, avatar, tanque y paneles.
 
 const ESCENA_JUEGO := "res://escenas/Main.tscn"
 const ESCENA_RESPALDO := "res://escenas/MenuInicio.tscn"
@@ -29,7 +30,10 @@ const COLOR_MORADO := Color(0.45, 0.32, 0.85, 1.0)
 @onready var barra_escaneo: ProgressBar = %BarraEscaneo
 @onready var columna_derecha: PanelContainer = %ColumnaDerecha
 @onready var ventana_cabina: PanelContainer = %VentanaCabina
+@onready var avatar_piloto: Control = %AvatarPiloto
+@onready var label_piloto: Label = %LabelPiloto
 @onready var label_datos: Label = %LabelDatos
+@onready var tanque_energia: TextureRect = %TanqueEnergia
 @onready var vital_graph: Control = %VitalGraph
 @onready var btn_vital_mas: Button = %BtnVitalMas
 @onready var btn_vital_arriba: Button = %BtnVitalArriba
@@ -55,7 +59,6 @@ var _progreso_escaneo: float = 0.0
 var _energia: float = 72.0
 var _recargando: bool = false
 var _energia_mostrada: int = -1
-# Audio sintetizado no bloqueante: solo se empujan los frames disponibles.
 var _playback: AudioStreamGeneratorPlayback
 var _fase_audio: float = 0.0
 var _frecuencia_audio: float = 880.0
@@ -63,6 +66,7 @@ var _muestras_restantes: int = 0
 
 
 func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_preparar_audio()
 	_aplicar_estilos()
 	btn_alerta.pressed.connect(_al_pulsar_alerta)
@@ -112,7 +116,6 @@ func _process(delta: float) -> void:
 			_beep(1568.0, 0.20)
 			_vibrar(55)
 	else:
-		# Descarga muy lenta de laboratorio; nunca bloquea jugar.
 		_energia = maxf(24.0, _energia - delta * 0.10)
 	_actualizar_energia(false)
 
@@ -127,14 +130,43 @@ func _mover_laser() -> void:
 	laser_line.default_color = Color(1.0, 0.30, 0.55, 0.95 if _escaneando else 0.62)
 
 
+func _ajustar_panel(panel: Panel, ancho_max: float, alto_max: float) -> void:
+	var ancho := minf(maxf(size.x - 24.0, 280.0), ancho_max)
+	var alto := minf(maxf(size.y - 32.0, 360.0), alto_max)
+	panel.offset_left = -ancho * 0.5
+	panel.offset_right = ancho * 0.5
+	panel.offset_top = -alto * 0.5
+	panel.offset_bottom = alto * 0.5
+
+
 func _ajustar_responsive() -> void:
-	# 1280x720 y teléfono apaisado: dos columnas.
-	# Ventana estrecha o vertical: una columna y textos menores.
-	var estrecho := size.x < 820.0
+	# Requisito de Jhoss: raíz Full Rect y contenedores VBox/HBox con Expand.
+	# Horizontal: dos columnas. Vertical/estrecho: una columna apilada,
+	# mínimos y fuentes menores, sin scroll y sin cortes.
+	var vertical := size.y > size.x
+	var estrecho := size.x < 820.0 or vertical
 	columnas.columns = 1 if estrecho else 2
-	label_titulo.add_theme_font_size_override("font_size", 25 if estrecho else 36)
+	label_titulo.add_theme_font_size_override("font_size", 24 if estrecho else 36)
 	btn_jugar.add_theme_font_size_override("font_size", 23 if estrecho else 29)
-	scanner_view.custom_minimum_size.y = 190.0 if size.y < 620.0 else 250.0
+	btn_escaner.add_theme_font_size_override("font_size", 19 if estrecho else 22)
+	btn_tienda.add_theme_font_size_override("font_size", 18 if estrecho else 21)
+	btn_ajustes.add_theme_font_size_override("font_size", 18 if estrecho else 21)
+	label_piloto.add_theme_font_size_override("font_size", 20 if estrecho else 25)
+	label_datos.add_theme_font_size_override("font_size", 17 if estrecho else 20)
+	label_metricas.add_theme_font_size_override("font_size", 16 if estrecho else 19)
+	btn_alerta.custom_minimum_size = Vector2(118, 50) if estrecho else Vector2(150, 54)
+	btn_audio.custom_minimum_size = Vector2(128, 50) if estrecho else Vector2(170, 54)
+	btn_recargar.custom_minimum_size = Vector2(126, 48) if estrecho else Vector2(150, 48)
+	avatar_piloto.custom_minimum_size = Vector2(112, 112) if estrecho else Vector2(168, 168)
+	tanque_energia.visible = not estrecho
+	ventana_cabina.custom_minimum_size.y = 124.0 if estrecho else 168.0
+	vital_graph.custom_minimum_size.y = 68.0 if estrecho else 88.0
+	scanner_view.custom_minimum_size.y = 176.0 if estrecho else 250.0
+	if size.y < 620.0 and not vertical:
+		scanner_view.custom_minimum_size.y = 190.0
+	_ajustar_panel(panel_tienda, 680.0, 620.0)
+	_ajustar_panel(panel_ajustes, 660.0, 560.0)
+	_ajustar_panel(panel_alerta, 660.0, 560.0)
 
 
 func _preparar_audio() -> void:
@@ -167,7 +199,6 @@ func _llenar_audio() -> void:
 
 
 func _vibrar(milisegundos: int) -> void:
-	# Háptica real en Android, controlada desde AJUSTES y guardada.
 	if SaveManager.haptica_activada and OS.get_name() == "Android":
 		Input.vibrate_handheld(milisegundos)
 
@@ -188,12 +219,7 @@ func _actualizar_ajustes() -> void:
 
 
 func _actualizar_datos() -> void:
-	label_datos.text = "🏆 Récord: %d\n🪙 Monedas: %d\n🎨 Skin: %s\n🚀 Turbo nivel %d" % [
-		SaveManager.record_maximo,
-		SaveManager.monedas_totales,
-		_nombre_skin(),
-		SaveManager.nivel_turbo,
-	]
+	label_datos.text = "🏆 Récord: %d\n🪙 Monedas: %d\n🎨 Skin: %s\n🚀 Turbo nivel %d" % [SaveManager.record_maximo, SaveManager.monedas_totales, _nombre_skin(), SaveManager.nivel_turbo]
 
 
 func _actualizar_metricas() -> void:
@@ -232,6 +258,7 @@ func _al_pulsar_tienda() -> void:
 	_beep(880.0, 0.10)
 	_vibrar(30)
 	_cerrar_paneles()
+	_ajustar_responsive()
 	panel_tienda.visible = true
 	if panel_tienda.has_method("refrescar_catalogo"):
 		panel_tienda.call("refrescar_catalogo")
@@ -248,6 +275,7 @@ func _al_pulsar_ajustes() -> void:
 	_vibrar(30)
 	_cerrar_paneles()
 	_actualizar_ajustes()
+	_ajustar_responsive()
 	panel_ajustes.visible = true
 
 
@@ -255,13 +283,8 @@ func _al_pulsar_alerta() -> void:
 	_beep(523.0, 0.18)
 	_vibrar(65)
 	_cerrar_paneles()
-	label_alerta_texto.text = "Laboratorio marino estable.\n\n🏆 Récord guardado: %d\n🪙 Monedas guardadas: %d\n🔋 Energía del tanque: %d%%\n🔊 Audio: %s · 📳 Háptica: %s\n\nSi la energía baja, pulsa ↻ RECARGAR. DESPEGAR / JUGAR nunca se bloquea por la alerta." % [
-		SaveManager.record_maximo,
-		SaveManager.monedas_totales,
-		int(_energia),
-		"OFF" if SaveManager.audio_silenciado else "ON",
-		"ON" if SaveManager.haptica_activada else "OFF",
-	]
+	label_alerta_texto.text = "Laboratorio marino estable.\n\n🏆 Récord guardado: %d\n🪙 Monedas guardadas: %d\n🔋 Energía del tanque: %d%%\n🔊 Audio: %s · 📳 Háptica: %s\n\nSi la energía baja, pulsa ↻ RECARGAR. DESPEGAR / JUGAR nunca se bloquea por la alerta." % [SaveManager.record_maximo, SaveManager.monedas_totales, int(_energia), "OFF" if SaveManager.audio_silenciado else "ON", "ON" if SaveManager.haptica_activada else "OFF"]
+	_ajustar_responsive()
 	panel_alerta.visible = true
 
 
@@ -313,52 +336,26 @@ func _al_pulsar_recargar() -> void:
 	_vibrar(40)
 
 
-func _estilo(fondo: Color, borde: Color, radio: int = 18, ancho_borde: int = 2) -> StyleBoxFlat:
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = fondo
-	estilo.border_color = borde
-	estilo.set_border_width_all(ancho_borde)
-	estilo.set_corner_radius_all(radio)
-	estilo.content_margin_left = 16.0
-	estilo.content_margin_right = 16.0
-	estilo.content_margin_top = 12.0
-	estilo.content_margin_bottom = 12.0
-	estilo.shadow_color = Color(0.0, 0.05, 0.08, 0.45)
-	estilo.shadow_size = 8
-	estilo.shadow_offset = Vector2(0.0, 4.0)
-	return estilo
-
-
-func _estilo_boton(boton: Button, fondo: Color) -> void:
-	boton.add_theme_stylebox_override("normal", _estilo(fondo, Color(0.85, 1.0, 1.0, 0.85), 18, 2))
-	boton.add_theme_stylebox_override("hover", _estilo(fondo.lightened(0.18), Color.WHITE, 18, 3))
-	boton.add_theme_stylebox_override("pressed", _estilo(fondo.darkened(0.22), COLOR_AMARILLO, 18, 3))
-	boton.add_theme_stylebox_override("focus", _estilo(Color(1.0, 0.85, 0.25, 0.12), COLOR_AMARILLO, 18, 3))
-	boton.add_theme_color_override("font_color", Color.WHITE)
-	boton.add_theme_color_override("font_hover_color", Color.WHITE)
-	boton.add_theme_color_override("font_pressed_color", Color.WHITE)
-
-
 func _aplicar_estilos() -> void:
-	columna_izquierda.add_theme_stylebox_override("panel", _estilo(COLOR_TARJETA, COLOR_TARJETA_BORDE, 24, 3))
-	columna_derecha.add_theme_stylebox_override("panel", _estilo(COLOR_TARJETA, Color(1.0, 0.62, 0.78, 0.95), 24, 3))
-	ventana_cabina.add_theme_stylebox_override("panel", _estilo(Color(0.015, 0.09, 0.17, 0.96), COLOR_TARJETA_BORDE, 22, 3))
+	TemaLab.aplicar_panel(columna_izquierda, TemaLab.CIAN)
+	TemaLab.aplicar_panel(columna_derecha, Color(1.0, 0.62, 0.78, 0.95))
+	TemaLab.aplicar_panel(ventana_cabina, TemaLab.CIAN)
 	for panel in [panel_tienda, panel_ajustes, panel_alerta]:
-		panel.add_theme_stylebox_override("panel", _estilo(Color(0.025, 0.16, 0.22, 0.98), COLOR_AMARILLO, 24, 3))
-	_estilo_boton(btn_alerta, Color(0.85, 0.22, 0.30))
-	_estilo_boton(btn_audio, COLOR_AZUL)
-	_estilo_boton(btn_escaner, COLOR_ROSA)
-	_estilo_boton(btn_vital_mas, Color(0.85, 0.22, 0.42))
-	_estilo_boton(btn_vital_arriba, COLOR_MORADO)
-	_estilo_boton(btn_recargar, Color(0.85, 0.55, 0.08))
-	_estilo_boton(btn_jugar, COLOR_VERDE)
-	_estilo_boton(btn_tienda, COLOR_AZUL)
-	_estilo_boton(btn_ajustes, COLOR_MORADO)
-	_estilo_boton(btn_ajuste_audio, COLOR_AZUL)
-	_estilo_boton(btn_ajuste_haptica, COLOR_MORADO)
-	_estilo_boton(btn_cerrar_ajustes, COLOR_VERDE)
-	_estilo_boton(btn_cerrar_alerta, COLOR_VERDE)
-	barra_escaneo.add_theme_stylebox_override("background", _estilo(Color(0.02, 0.10, 0.14, 1.0), COLOR_TARJETA_BORDE, 12, 2))
-	barra_escaneo.add_theme_stylebox_override("fill", _estilo(COLOR_ROSA, COLOR_ROSA, 12, 0))
-	barra_energia.add_theme_stylebox_override("background", _estilo(Color(0.02, 0.10, 0.14, 1.0), COLOR_AMARILLO, 12, 2))
-	barra_energia.add_theme_stylebox_override("fill", _estilo(Color(0.35, 0.95, 0.45, 1.0), Color(0.35, 0.95, 0.45, 1.0), 12, 0))
+		TemaLab.aplicar_panel(panel, TemaLab.AMARILLO)
+	TemaLab.aplicar_boton(btn_alerta, Color(0.85, 0.22, 0.30), 20)
+	TemaLab.aplicar_boton(btn_audio, COLOR_AZUL, 20)
+	TemaLab.aplicar_boton(btn_escaner, COLOR_ROSA, 22)
+	TemaLab.aplicar_boton(btn_vital_mas, Color(0.85, 0.22, 0.42), 26)
+	TemaLab.aplicar_boton(btn_vital_arriba, COLOR_MORADO, 22)
+	TemaLab.aplicar_boton(btn_recargar, Color(0.85, 0.55, 0.08), 19)
+	TemaLab.aplicar_boton(btn_jugar, COLOR_VERDE, 29)
+	TemaLab.aplicar_boton(btn_tienda, COLOR_AZUL, 21)
+	TemaLab.aplicar_boton(btn_ajustes, COLOR_MORADO, 21)
+	TemaLab.aplicar_boton(btn_ajuste_audio, COLOR_AZUL, 21)
+	TemaLab.aplicar_boton(btn_ajuste_haptica, COLOR_MORADO, 21)
+	TemaLab.aplicar_boton(btn_cerrar_ajustes, COLOR_VERDE, 22)
+	TemaLab.aplicar_boton(btn_cerrar_alerta, COLOR_VERDE, 22)
+	barra_escaneo.add_theme_stylebox_override("background", TemaLab.estilo(Color(0.02, 0.10, 0.14, 1.0), COLOR_TARJETA_BORDE, 12, 2))
+	barra_escaneo.add_theme_stylebox_override("fill", TemaLab.estilo(COLOR_ROSA, COLOR_ROSA, 12, 0))
+	barra_energia.add_theme_stylebox_override("background", TemaLab.estilo(Color(0.02, 0.10, 0.14, 1.0), COLOR_AMARILLO, 12, 2))
+	barra_energia.add_theme_stylebox_override("fill", TemaLab.estilo(Color(0.35, 0.95, 0.45, 1.0), Color(0.35, 0.95, 0.45, 1.0), 12, 0))

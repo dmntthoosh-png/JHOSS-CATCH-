@@ -216,3 +216,35 @@ func _al_presionar_tienda() -> void:
 func _al_presionar_silenciar() -> void:
 	AudioManager.alternar_silencio()
 	_actualizar_texto_audio()
+
+func _enter_tree() -> void:
+	call_deferred("_aplicar_tema_lab")
+
+
+func _aplicar_tema_lab() -> void:
+	# Respaldo también con tema Laboratorio Marino e imagen real de Jhoss.
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	if get_node_or_null("ImagenFondoLab") == null:
+		var imagen := TextureRect.new()
+		imagen.name = "ImagenFondoLab"
+		imagen.texture = TemaLab.imagen()
+		imagen.modulate = Color(1, 1, 1, 0.28)
+		imagen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		imagen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		imagen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		imagen.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(imagen)
+		move_child(imagen, 0)
+	var contenedor := get_node_or_null("ContenedorCentral") as Control
+	if contenedor != null:
+		contenedor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		contenedor.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for nodo in find_children("*", "Button", true, false):
+		var boton := nodo as Button
+		boton.custom_minimum_size.y = maxf(boton.custom_minimum_size.y, 52.0)
+		boton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for nodo in find_children("*", "Label", true, false):
+		(nodo as Label).add_theme_color_override("font_color", TemaLab.CIAN_SUAVE)
+		(nodo as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if label_record != null:
+		TemaLab.aplicar_etiqueta_hud(label_record, TemaLab.AMARILLO)
