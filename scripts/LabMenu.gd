@@ -1,8 +1,8 @@
 extends Control
 ## Menú principal JHOSS-CATCH LAB (Cute Sci-Fi / Laboratorio Marino).
 ## Reemplaza el arranque de MenuInicio, que se conserva como respaldo.
-## Jugar abre la escena real Main y la tienda reutiliza TiendaUI.gd
-## con su mismo subárbol de nodos, así no se rompe gameplay ni guardado.
+## Jugar abre la escena real Main y la tienda reutiliza TiendaUI.gd,
+## que construye su propia interfaz, así no se rompe gameplay ni guardado.
 ## Las rutas usan nombres únicos (%Nombre), sin ../../ frágiles.
 
 const ESCENA_JUEGO := "res://escenas/Main.tscn"
@@ -172,6 +172,11 @@ func _vibrar(milisegundos: int) -> void:
 		Input.vibrate_handheld(milisegundos)
 
 
+func _nombre_skin() -> String:
+	var datos: Dictionary = SaveManager.CATALOGO_SKINS.get(SaveManager.skin_equipada, {})
+	return String(datos.get("nombre", SaveManager.skin_equipada.capitalize()))
+
+
 func _actualizar_audio() -> void:
 	btn_audio.text = "🔇 AUDIO OFF" if SaveManager.audio_silenciado else "🔊 AUDIO ON"
 	_actualizar_ajustes()
@@ -183,21 +188,21 @@ func _actualizar_ajustes() -> void:
 
 
 func _actualizar_datos() -> void:
-	label_datos.text = "🏆 Récord: %d\n🪙 Monedas: %d\n🎨 Skin: %s · 🚀 Turbo nivel %d" % [
+	label_datos.text = "🏆 Récord: %d\n🪙 Monedas: %d\n🎨 Skin: %s\n🚀 Turbo nivel %d" % [
 		SaveManager.record_maximo,
 		SaveManager.monedas_totales,
-		SaveManager.skin_actual.capitalize(),
-		SaveManager.nivel_mejora_turbo,
+		_nombre_skin(),
+		SaveManager.nivel_turbo,
 	]
 
 
 func _actualizar_metricas() -> void:
 	if _escaneando:
-		label_metricas.text = "X-RAY: escaneando traje %s… %d%% · pulso estable · burbujas OK" % [SaveManager.skin_actual.capitalize(), int(_progreso_escaneo)]
+		label_metricas.text = "X-RAY: escaneando %s… %d%% · pulso estable · burbujas OK" % [_nombre_skin(), int(_progreso_escaneo)]
 	elif _progreso_escaneo >= 100.0:
 		label_metricas.text = "X-RAY: ✅ Piloto listo · récord %d · monedas %d · energía %d%%" % [SaveManager.record_maximo, SaveManager.monedas_totales, int(_energia)]
 	else:
-		label_metricas.text = "X-RAY: sujeto Jhoss detectado · traje %s · toca INICIAR ESCÁNEO TÁCTIL" % SaveManager.skin_actual.capitalize()
+		label_metricas.text = "X-RAY: sujeto Jhoss detectado · traje %s · toca INICIAR ESCÁNEO TÁCTIL" % _nombre_skin()
 
 
 func _actualizar_energia(forzar: bool) -> void:
@@ -270,7 +275,7 @@ func _al_pulsar_audio() -> void:
 
 func _al_pulsar_haptica() -> void:
 	SaveManager.haptica_activada = not SaveManager.haptica_activada
-	SaveManager.guardar_partida()
+	SaveManager.guardar_datos()
 	_actualizar_ajustes()
 	_beep(698.0, 0.10)
 	_vibrar(60)
@@ -328,8 +333,7 @@ func _estilo_boton(boton: Button, fondo: Color) -> void:
 	boton.add_theme_stylebox_override("normal", _estilo(fondo, Color(0.85, 1.0, 1.0, 0.85), 18, 2))
 	boton.add_theme_stylebox_override("hover", _estilo(fondo.lightened(0.18), Color.WHITE, 18, 3))
 	boton.add_theme_stylebox_override("pressed", _estilo(fondo.darkened(0.22), COLOR_AMARILLO, 18, 3))
-	var foco := _estilo(Color(1.0, 0.85, 0.25, 0.12), COLOR_AMARILLO, 18, 3)
-	boton.add_theme_stylebox_override("focus", foco)
+	boton.add_theme_stylebox_override("focus", _estilo(Color(1.0, 0.85, 0.25, 0.12), COLOR_AMARILLO, 18, 3))
 	boton.add_theme_color_override("font_color", Color.WHITE)
 	boton.add_theme_color_override("font_hover_color", Color.WHITE)
 	boton.add_theme_color_override("font_pressed_color", Color.WHITE)
