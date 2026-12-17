@@ -21,7 +21,7 @@ func _process(delta: float) -> void:
 
 
 func _color_traje() -> Color:
-	match SaveManager.skin_actual:
+	match SaveManager.skin_equipada:
 		"cian":
 			return Color(0.10, 0.85, 0.95)
 		"carbon":
