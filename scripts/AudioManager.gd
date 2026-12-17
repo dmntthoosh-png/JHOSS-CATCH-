@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 func _llenar_buffer_audio(_delta: float) -> void:
 	if playback_musica == null:
 		return
-	var frames_disponibles: int = playback_musica.get_frames_available()
+	var frames_disponibles: int = mini(playback_musica.get_frames_available(), 2048)
 	var paso_tiempo: float = 1.0 / FRECUENCIA_MUESTREO
 	for i in range(frames_disponibles):
 		tiempo_nota += paso_tiempo

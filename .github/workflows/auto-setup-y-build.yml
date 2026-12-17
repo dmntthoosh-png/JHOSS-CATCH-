@@ -81,7 +81,16 @@ jobs:
             printf "4.3.stable\n" > android/.build_version
           fi
           touch android/.gdignore
-          timeout 180 ./godot --headless --import --path . || true
+          timeout 180 ./godot --headless --import --path . 2>&1 | tee /tmp/importacion.log
+          if grep -E "Error importing|Parse Error|SCRIPT ERROR|Failed loading resource|Not a PNG file" /tmp/importacion.log; then
+            echo "La importacion fallo."
+            exit 1
+          fi
+          timeout 60 ./godot --headless --path . --quit-after 30 2>&1 | tee /tmp/arranque.log
+          if grep -E "Parse Error|SCRIPT ERROR|Failed loading resource" /tmp/arranque.log; then
+            echo "El arranque fallo."
+            exit 1
+          fi
           find android/build -name "*.import" -delete
           ls -la android/build
 

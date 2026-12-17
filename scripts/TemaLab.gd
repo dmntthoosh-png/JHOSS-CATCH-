@@ -1,10 +1,10 @@
 class_name TemaLab
 extends RefCounted
 ## Tema compartido Cute Sci-Fi / Laboratorio Marino de todo JHOSS CATCH.
-## La imagen real de Jhoss vive en assets/labmenu_referencia.png (1536x2048)
+## La imagen real de Jhoss vive en assets/labmenu_referencia.jpg (1536x2048)
 ## y se reutiliza por regiones con AtlasTexture en menú, gameplay y tienda.
 
-const RUTA_IMAGEN := "res://assets/labmenu_referencia.png"
+const RUTA_IMAGEN := "res://assets/labmenu_referencia.jpg"
 const CIAN := Color(0.20, 0.95, 0.88, 1.0)
 const CIAN_SUAVE := Color(0.65, 0.98, 1.0, 1.0)
 const AZUL_MARINO := Color(0.015, 0.09, 0.17, 1.0)

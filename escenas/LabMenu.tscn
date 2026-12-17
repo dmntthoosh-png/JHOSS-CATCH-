@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/VitalGraph.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/TiendaUI.gd" id="5"]
 [ext_resource type="Texture2D" path="res://assets/portada_inicio.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/labmenu_referencia.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/labmenu_referencia.jpg" id="7"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fondo"]
 shader = ExtResource("2")

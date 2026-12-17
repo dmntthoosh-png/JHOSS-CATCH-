@@ -67,7 +67,7 @@ var _muestras_restantes: int = 0
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_preparar_audio()
+	_preparar_audio.call_deferred()
 	_aplicar_estilos()
 	btn_alerta.pressed.connect(_al_pulsar_alerta)
 	btn_audio.pressed.connect(_al_pulsar_audio)
