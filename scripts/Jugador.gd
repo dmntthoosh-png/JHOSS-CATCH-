@@ -149,3 +149,30 @@ func _crear_gatillos() -> void:
 		boton.button_down.connect(func() -> void: dir_gatillos += direccion)
 		boton.button_up.connect(func() -> void: dir_gatillos -= direccion)
 		capa_gatillos.add_child(boton)
+
+func _enter_tree() -> void:
+	call_deferred("_conectar_reposicion_gatillos")
+
+
+func _conectar_reposicion_gatillos() -> void:
+	if not get_viewport().size_changed.is_connected(_reposicionar_gatillos):
+		get_viewport().size_changed.connect(_reposicionar_gatillos)
+	_reposicionar_gatillos()
+
+
+func _reposicionar_gatillos() -> void:
+	# Gatillos alcanzables en horizontal y en celular vertical.
+	if capa_gatillos == null:
+		return
+	var vista := get_viewport_rect().size
+	var posiciones := [
+		Vector2(18, vista.y - 250),
+		Vector2(148, vista.y - 250),
+		Vector2(vista.x - 190, vista.y - 380),
+		Vector2(vista.x - 190, vista.y - 250),
+	]
+	var indice := 0
+	for hijo in capa_gatillos.get_children():
+		if hijo is Button and indice < posiciones.size():
+			(hijo as Button).position = posiciones[indice]
+			indice += 1
