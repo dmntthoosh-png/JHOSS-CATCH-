@@ -133,3 +133,16 @@ static func _sdf_caja_redondeada(p: Vector2, mitad: Vector2, radio: float) -> fl
 	var exterior := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length()
 	var interior := minf(maxf(q.x, q.y), 0.0)
 	return exterior + interior - radio
+
+# Alias con los nombres originales usados por Main, MenuInicio y TiendaUI.
+static func aplicar_estilo_rectangular(boton: Button, color_led: Color = COLOR_VERDE) -> void:
+	aplicar_boton_rectangular(boton, color_led)
+
+
+static func aplicar_estilo_circular(boton: Button, color_led: Color = COLOR_AZUL) -> void:
+	aplicar_boton_circular(boton, color_led)
+
+
+static func conectar_animacion_toque(boton: Button) -> void:
+	if not boton.pressed.is_connected(_animar_pulso.bind(boton)):
+		boton.pressed.connect(_animar_pulso.bind(boton))
